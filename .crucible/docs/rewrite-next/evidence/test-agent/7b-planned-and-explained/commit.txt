@@ -1,0 +1,15 @@
+crucible(test): cover the retry limit
+
+cover the retry limit
+
+Effort: 20261128T142007-0b84-upload-retries
+Job: 97 test-97
+Iteration: 1
+
+commit a99aee2f41f2d0f190f29a75e3e732b511f031df
+Author: Test Agent <test-agent@example.test>
+Signed: N
+
+ tests/Upload/HelperTest.php       | 1 +
+ tests/Upload/UploadClientTest.php | 1 +
+ 2 files changed, 2 insertions(+)

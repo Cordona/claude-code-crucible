@@ -1,0 +1,15 @@
+crucible(test-fix): assert the 4xx rows by status, not by message
+
+assert the 4xx rows by status, not by message
+
+Effort: 20261128T142007-0b84-upload-retries
+Job: 88 test-fix-php-77de01
+Iteration: 1
+Fix-Round: 1
+
+commit a3dbc9082a0a88984d4021103050e1e6a2a0ee31
+Author: Test Agent <test-agent@example.test>
+Signed: N
+
+ tests/Upload/UploadClientTest.php | 1 +
+ 1 file changed, 1 insertion(+)

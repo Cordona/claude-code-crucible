@@ -1,0 +1,67 @@
+M	new-rewrite/domains/software-development/core/agents/agent-submission/hooks/pre-tool-use/job-agent-tools.sh
+M	new-rewrite/domains/software-development/core/agents/agent-submission/hooks/pre-tool-use/steps/write-scope.sh
+M	new-rewrite/domains/software-development/core/agents/agent-submission/hooks/subagent-stop/steps/report-pin.sh
+M	new-rewrite/domains/software-development/core/agents/agent-submission/hooks/subagent-stop/steps/report-stamp.sh
+M	new-rewrite/domains/software-development/core/agents/agent-submission/hooks/subagent-stop/steps/report-validation.sh
+M	new-rewrite/domains/software-development/core/agents/agent-submission/hooks/subagent-stop/steps/working-commit.sh
+M	new-rewrite/domains/software-development/core/agents/agent-submission/hooks/subagent-stop/submit-agent-work.sh
+M	new-rewrite/domains/software-development/core/agents/agent-submission/scripts/internal/report-check.sh
+M	new-rewrite/domains/software-development/core/agents/agent-submission/scripts/lib/trailers.sh
+M	new-rewrite/domains/software-development/core/agents/agent-submission/scripts/main/recover-submission.sh
+M	new-rewrite/domains/software-development/core/agents/code-builder/code-builder.md
+M	new-rewrite/domains/software-development/core/agents/code-reviewer/code-reviewer.md
+M	new-rewrite/domains/software-development/core/agents/code-reviewer/scripts/internal/reviewer-facts.sh
+M	new-rewrite/domains/software-development/core/agents/code-reviewer/scripts/internal/reviewer-stamp-facts.sh
+M	new-rewrite/domains/software-development/core/agents/code-reviewer/scripts/lib/review-threads.jq
+M	new-rewrite/domains/software-development/core/agents/code-reviewer/scripts/lib/reviewer-stamps.jq
+M	new-rewrite/domains/software-development/core/agents/code-tester/code-tester.md
+M	new-rewrite/domains/software-development/core/agents/code-tester/scripts/internal/tester-facts.sh
+M	new-rewrite/domains/software-development/core/agents/plugins/tech/frameworks/laravel/SKILL.md
+M	new-rewrite/domains/software-development/core/agents/plugins/tech/frameworks/nextjs/SKILL.md
+M	new-rewrite/domains/software-development/core/agents/plugins/tech/frameworks/react/SKILL.md
+M	new-rewrite/domains/software-development/core/agents/plugins/tech/frameworks/spring/SKILL.md
+M	new-rewrite/domains/software-development/core/agents/plugins/tech/languages/php/SKILL.md
+M	new-rewrite/domains/software-development/core/agents/plugins/tech/languages/php/review/SKILL.md
+M	new-rewrite/domains/software-development/core/agents/plugins/tech/languages/typescript/SKILL.md
+R085	new-rewrite/domains/software-development/core/main-thread/jobs/agent-init/scripts/lib/agent-name.jq	new-rewrite/domains/software-development/core/main-thread/dev-base/scripts/lib/agent-name.jq
+R061	new-rewrite/domains/software-development/core/main-thread/jobs/agent-init/scripts/lib/agent-type.sh	new-rewrite/domains/software-development/core/main-thread/dev-base/scripts/lib/agent-type.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-commit/scripts/internal/commit-object.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-commit/scripts/internal/commit-snapshots.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-commit/scripts/internal/commits-merge.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-commit/scripts/lib/git-commit.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-commit/scripts/main/commit-message.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-commit/scripts/main/commit-tree.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-identity/SKILL.md
+M	new-rewrite/domains/software-development/core/main-thread/git-mount/events/mount.made.jq
+M	new-rewrite/domains/software-development/core/main-thread/git-mount/scripts/internal/mount-record.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-mount/scripts/main/mount-apply.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-push/SKILL.md
+M	new-rewrite/domains/software-development/core/main-thread/git-push/events/push.made.jq
+M	new-rewrite/domains/software-development/core/main-thread/git-push/scripts/lib/git-push.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-worktree/scripts/internal/open-work.sh
+D	new-rewrite/domains/software-development/core/main-thread/git-worktree/scripts/internal/worktree-busy.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-worktree/scripts/lib/git-worktree.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-worktree/scripts/main/worktree-catch-up.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-worktree/scripts/main/worktree-chain-sync.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-worktree/scripts/main/worktree-cut.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-worktree/scripts/main/worktree-discard.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-worktree/scripts/main/worktree-drop.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-worktree/scripts/main/worktree-facts.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-worktree/scripts/main/worktree-move.sh
+M	new-rewrite/domains/software-development/core/main-thread/git-worktree/scripts/main/worktree-snapshot.sh
+R095	new-rewrite/domains/software-development/core/main-thread/git-worktree/scripts/internal/worktree-trees.sh	new-rewrite/domains/software-development/core/main-thread/git-worktree/scripts/main/worktree-trees.sh
+R094	new-rewrite/domains/software-development/core/main-thread/jobs/agent-init/events/agent.initialized.jq	new-rewrite/domains/software-development/core/main-thread/jobs/assign/events/agent.initialized.jq
+M	new-rewrite/domains/software-development/core/main-thread/jobs/assign/hooks/pre-tool-use/start-from-door.sh
+M	new-rewrite/domains/software-development/core/main-thread/jobs/assign/hooks/subagent-start/job-assigned.sh
+M	new-rewrite/domains/software-development/core/main-thread/jobs/assign/scripts/main/job-assign.sh
+M	new-rewrite/domains/software-development/core/main-thread/jobs/define/scripts/lib/job-resolve.jq
+R094	new-rewrite/domains/software-development/core/main-thread/jobs/agent-init/scripts/main/agent-files.sh	new-rewrite/domains/software-development/core/main-thread/jobs/define/scripts/main/agent-files.sh
+M	new-rewrite/domains/software-development/core/main-thread/jobs/define/scripts/main/job-card.sh
+M	new-rewrite/domains/software-development/core/main-thread/jobs/track/events/job.ended.jq
+M	new-rewrite/domains/software-development/core/main-thread/jobs/track/events/job.stalled.jq
+M	new-rewrite/domains/software-development/core/main-thread/jobs/track/hooks/stop/end-gone-jobs.sh
+M	new-rewrite/domains/software-development/core/main-thread/jobs/track/scripts/internal/events-view.sh
+D	new-rewrite/domains/software-development/core/main-thread/jobs/track/scripts/internal/report-hash.sh
+M	new-rewrite/domains/software-development/core/main-thread/jobs/track/scripts/lib/jobs.jq
+M	new-rewrite/domains/software-development/core/main-thread/jobs/track/scripts/main/end-job.sh
+M	new-rewrite/domains/software-development/core/main-thread/remotes/SKILL.md

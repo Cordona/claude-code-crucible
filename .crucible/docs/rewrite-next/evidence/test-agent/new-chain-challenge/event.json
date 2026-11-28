@@ -1,0 +1,18 @@
+[
+  {
+    "type": "test-plan.challenged",
+    "seq": 142,
+    "at": "2026-11-28T14:22:51Z",
+    "by": "submission-event.sh",
+    "claude_session_id": "sess-ta",
+    "body": {
+      "job": 139,
+      "iteration": 1,
+      "agent": "tc00000001",
+      "report": {
+        "path": "reports/test-plan-challenge/139.json",
+        "sha256": "4c6dff0cd39077c1d7fa796afc96e68988a4fcffaa4346048796aec6f6ea1cf8"
+      }
+    }
+  }
+]

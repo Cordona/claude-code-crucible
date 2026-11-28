@@ -1,0 +1,18 @@
+[
+  {
+    "type": "test-plan.updated",
+    "seq": 147,
+    "at": "2026-11-28T14:22:55Z",
+    "by": "submission-event.sh",
+    "claude_session_id": "sess-ta",
+    "body": {
+      "job": 144,
+      "iteration": 1,
+      "agent": "tu00000001",
+      "report": {
+        "path": "reports/test-plan-update/144.json",
+        "sha256": "2c2ef6df4c3cdd7e8396455e4f6b6ac9e3850cae3c56cf4b03cb105be5f5bf6c"
+      }
+    }
+  }
+]

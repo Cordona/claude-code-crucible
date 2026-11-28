@@ -1,0 +1,574 @@
+[
+  {
+    "seq": 1,
+    "type": "effort.opened",
+    "by": "effort-start.sh",
+    "body": {
+      "name": "greet shout"
+    }
+  },
+  {
+    "seq": 2,
+    "type": "identity.set",
+    "by": "identity-set.sh",
+    "body": {
+      "repo": "<L>/run/repo",
+      "name": "Jobs Live",
+      "email": "jobs-live@example.test",
+      "signing": {
+        "format": "ssh",
+        "key": "/nonexistent/fixture-key.pub"
+      },
+      "fingerprint": "",
+      "answer": 1
+    }
+  },
+  {
+    "seq": 3,
+    "type": "grill.ended",
+    "by": "grill-end.sh",
+    "body": {
+      "number": 1,
+      "topic": "the shout flag",
+      "questions": [
+        {
+          "id": "q1",
+          "text": "Flag name?",
+          "recommendation": {
+            "text": "--shout",
+            "reason": "Plain and clear"
+          },
+          "status": "settled",
+          "answers": [
+            {
+              "text": "Yes, --shout, before the name"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "seq": 4,
+    "type": "gate.answered",
+    "by": "record-gate-answer.sh",
+    "body": {
+      "record": "context-done",
+      "subject": "6d65b9a83922d10b79c727ada523433e3805b30a67b12e8883215fa569713df7",
+      "question": "Decide?",
+      "accept": "Approve (Recommended)",
+      "answer": "Approve (Recommended)",
+      "accepted": true
+    }
+  },
+  {
+    "seq": 5,
+    "type": "context.cut",
+    "by": "context-cut.sh",
+    "body": {
+      "version": 1,
+      "paths": []
+    }
+  },
+  {
+    "seq": 6,
+    "type": "gate.answered",
+    "by": "record-gate-answer.sh",
+    "body": {
+      "record": "spec-approval",
+      "subject": "78fe8c643b5ccf9bdad19c3eb0234625916fb372124833ccfca84b9bef549240",
+      "question": "Decide?",
+      "accept": "Approve (Recommended)",
+      "answer": "Approve (Recommended)",
+      "accepted": true
+    }
+  },
+  {
+    "seq": 7,
+    "type": "spec.approved",
+    "by": "spec-approve.sh",
+    "body": {
+      "sha256": "78fe8c643b5ccf9bdad19c3eb0234625916fb372124833ccfca84b9bef549240",
+      "answer": 6,
+      "path": "<L>/run/space/efforts/20261128T145040-fe23-greet-shout/spec/1.md"
+    }
+  },
+  {
+    "seq": 8,
+    "type": "worktree.cut",
+    "by": "worktree-cut.sh",
+    "body": {
+      "name": "shout-flag",
+      "repo": "<L>/run/repo",
+      "path": "<L>/run/space/efforts/20261128T145040-fe23-greet-shout/worktrees/shout-flag",
+      "branch": "crucible/20261128T145040-fe23-greet-shout/shout-flag",
+      "base": "c8776580bd4c9f632d70473e4fc9e4638256182c",
+      "from": "ref:main"
+    }
+  },
+  {
+    "seq": 9,
+    "type": "gate.answered",
+    "by": "record-gate-answer.sh",
+    "body": {
+      "record": "jobs",
+      "subject": "b97021715951cd51ad9db1eabce02739884a3bd01e9a0f314e0fe548e5249432",
+      "question": "Two jobs in tree shout-flag (cut from main): a build that adds --shout (shell, clean-code), then a clean-code review of that build. Both work from the approved spec. Approve them?",
+      "accept": "Approve (Recommended)",
+      "answer": "Approve (Recommended)",
+      "accepted": true
+    }
+  },
+  {
+    "seq": 10,
+    "type": "job.defined",
+    "by": "job-define.sh",
+    "body": {
+      "kind": "build",
+      "plugins": {
+        "language": "shell",
+        "standards": [
+          "clean-code"
+        ]
+      },
+      "input_refs": {
+        "context": 5,
+        "spec": 7,
+        "grills": [
+          3
+        ]
+      },
+      "work": {
+        "tree": {
+          "use": 8
+        },
+        "loop": {
+          "iteration": 2
+        },
+        "known_failures": []
+      },
+      "approval_gate": {
+        "ref": 9,
+        "position": 1
+      }
+    }
+  },
+  {
+    "seq": 11,
+    "type": "gate.answered",
+    "by": "record-gate-answer.sh",
+    "body": {
+      "record": "jobs",
+      "subject": "2b37545e1c96068c9e222d4a7f11e164f5fbb7e8b3853bffe9bbf2b5909d80fb",
+      "question": "The build (job 10) is defined. The review was refused only because its iteration number was stale, and it is now resolved again with the same tree, lens and spec. Approve the clean-code review of the build?",
+      "accept": "Approve (Recommended)",
+      "answer": "Approve (Recommended)",
+      "accepted": true
+    }
+  },
+  {
+    "seq": 12,
+    "type": "job.defined",
+    "by": "job-define.sh",
+    "body": {
+      "kind": "review",
+      "plugins": {
+        "language": "shell",
+        "standards": [
+          "clean-code"
+        ]
+      },
+      "input_refs": {
+        "context": 5,
+        "spec": 7,
+        "grills": [
+          3
+        ]
+      },
+      "work": {
+        "tree": {
+          "use": 8
+        },
+        "loop": {
+          "iteration": 2
+        },
+        "range": {
+          "base": "c8776580bd4c9f632d70473e4fc9e4638256182c",
+          "head": "c8776580bd4c9f632d70473e4fc9e4638256182c"
+        }
+      },
+      "approval_gate": {
+        "ref": 11,
+        "position": 1
+      }
+    }
+  },
+  {
+    "seq": 13,
+    "type": "agent.initialized",
+    "by": "job-assigned.sh",
+    "body": {
+      "agent": "a26f3c0a452311b4f",
+      "base": "code-builder",
+      "type": "code-builder-shell-clean-code",
+      "plugins": [
+        "language-shell",
+        "language-shell-build",
+        "standard-clean-code",
+        "standard-clean-code-build"
+      ]
+    }
+  },
+  {
+    "seq": 14,
+    "type": "job.assigned",
+    "by": "job-assigned.sh",
+    "body": {
+      "job": 10,
+      "agent": "a26f3c0a452311b4f",
+      "tree": 8
+    }
+  },
+  {
+    "seq": 15,
+    "type": "build.submitted",
+    "by": "submission-event.sh",
+    "body": {
+      "job": 10,
+      "iteration": 2,
+      "agent": "a26f3c0a452311b4f",
+      "report": {
+        "path": "reports/build/10.json",
+        "sha256": "b1da2cec991912f3794be68eab06f5c84b266cef5c4d28563c7a451e87319eba"
+      },
+      "commit": "0d48de3d19435b80dcb36ec3ead2636436126d42"
+    }
+  },
+  {
+    "seq": 16,
+    "type": "gate.answered",
+    "by": "record-gate-answer.sh",
+    "body": {
+      "record": "jobs",
+      "subject": "16aca891153a81f55bc5511d1a0b43d300881e30061521c21ad67c9526313b6c",
+      "question": "The approved review (job 12) was set up before the build committed, so its range is empty (c877658..c877658) and the reviewer would see no change. I resolved it again: the same clean-code lens, tree and spec, now covering the build's commit (c877658..0d48de3). Approve this one in place of job 12?",
+      "accept": "Approve (Recommended)",
+      "answer": "Approve (Recommended)",
+      "accepted": true
+    }
+  },
+  {
+    "seq": 17,
+    "type": "job.defined",
+    "by": "job-define.sh",
+    "body": {
+      "kind": "review",
+      "plugins": {
+        "language": "shell",
+        "standards": [
+          "clean-code"
+        ]
+      },
+      "input_refs": {
+        "context": 5,
+        "spec": 7,
+        "grills": [
+          3
+        ]
+      },
+      "work": {
+        "tree": {
+          "use": 8
+        },
+        "loop": {
+          "iteration": 2
+        },
+        "range": {
+          "base": "c8776580bd4c9f632d70473e4fc9e4638256182c",
+          "head": "0d48de3d19435b80dcb36ec3ead2636436126d42"
+        }
+      },
+      "approval_gate": {
+        "ref": 16,
+        "position": 1
+      }
+    }
+  },
+  {
+    "seq": 18,
+    "type": "agent.initialized",
+    "by": "job-assigned.sh",
+    "body": {
+      "agent": "a6a88a80829d43ddb",
+      "base": "code-reviewer",
+      "type": "code-reviewer-shell-clean-code",
+      "plugins": [
+        "language-shell",
+        "language-shell-review",
+        "standard-clean-code",
+        "standard-clean-code-review"
+      ]
+    }
+  },
+  {
+    "seq": 19,
+    "type": "job.assigned",
+    "by": "job-assigned.sh",
+    "body": {
+      "job": 17,
+      "agent": "a6a88a80829d43ddb",
+      "tree": 8
+    }
+  },
+  {
+    "seq": 20,
+    "type": "review.submitted",
+    "by": "submission-event.sh",
+    "body": {
+      "job": 17,
+      "iteration": 2,
+      "agent": "a6a88a80829d43ddb",
+      "report": {
+        "path": "reports/review/17.json",
+        "sha256": "8b1e9944850dc03adde42f7b3477c29017c0f3c231493cc912e4f756cf7809e8"
+      }
+    }
+  },
+  {
+    "seq": 21,
+    "type": "remote-change.fetched",
+    "by": "change-fetch.sh",
+    "body": {
+      "host": "gitlab",
+      "url": "https://gitlab.example.test/acme/greet/-/merge_requests/42",
+      "repo": "<L>/run/repo",
+      "number": 42,
+      "base": "c8776580bd4c9f632d70473e4fc9e4638256182c",
+      "head": "a7940b5dbc80db4d6679717916e0da9cb28a94b4",
+      "author": "fixer",
+      "report": {
+        "path": "reports/remote-change/21.json",
+        "sha256": "4c23e5f4c8532120c739dea1a44bd14ec850332cda18afb37fcba391364597f6"
+      }
+    }
+  },
+  {
+    "seq": 22,
+    "type": "remote-review.fetched",
+    "by": "review-fetch.sh",
+    "body": {
+      "change": 21,
+      "head": "a7940b5dbc80db4d6679717916e0da9cb28a94b4",
+      "threads": 4,
+      "bots": [
+        "review-bot"
+      ],
+      "report": {
+        "path": "reports/remote-review/22.json",
+        "sha256": "e07734081dade64bef8b55d28f8b3e9ba1e60f5ad8cc6720044c0259cfc8d893"
+      }
+    }
+  },
+  {
+    "seq": 23,
+    "type": "gate.answered",
+    "by": "record-gate-answer.sh",
+    "body": {
+      "record": "jobs",
+      "subject": "c3b166cb9e32cd8ec606f28088c2bcc0860053d06798f692bb9d9bdd4ab1a09d",
+      "question": "One external-review job (shell, clean-code) is ready. It would judge the 4 outside review threads on MR !42 (review-bot marked as AI) against the effort's context, spec and grill, using the existing shout-flag tree. Approve it?",
+      "accept": "Approve (Recommended)",
+      "answer": "Approve (Recommended)",
+      "accepted": true
+    }
+  },
+  {
+    "seq": 24,
+    "type": "job.defined",
+    "by": "job-define.sh",
+    "body": {
+      "kind": "external-review",
+      "plugins": {
+        "language": "shell",
+        "standards": [
+          "clean-code"
+        ]
+      },
+      "input_refs": {
+        "context": 5,
+        "spec": 7,
+        "grills": [
+          3
+        ],
+        "review": 22,
+        "change": 21
+      },
+      "work": {
+        "tree": {
+          "use": 8
+        },
+        "loop": {
+          "iteration": 2
+        },
+        "range": {
+          "base": "c8776580bd4c9f632d70473e4fc9e4638256182c",
+          "head": "a7940b5dbc80db4d6679717916e0da9cb28a94b4"
+        }
+      },
+      "approval_gate": {
+        "ref": 23,
+        "position": 1
+      }
+    }
+  },
+  {
+    "seq": 25,
+    "type": "agent.initialized",
+    "by": "job-assigned.sh",
+    "body": {
+      "agent": "a860bb57d860b5d91",
+      "base": "code-reviewer",
+      "type": "code-reviewer-shell-clean-code",
+      "plugins": [
+        "language-shell",
+        "language-shell-review",
+        "standard-clean-code",
+        "standard-clean-code-review"
+      ]
+    }
+  },
+  {
+    "seq": 26,
+    "type": "job.assigned",
+    "by": "job-assigned.sh",
+    "body": {
+      "job": 24,
+      "agent": "a860bb57d860b5d91",
+      "tree": 8
+    }
+  },
+  {
+    "seq": 27,
+    "type": "external-review.submitted",
+    "by": "submission-event.sh",
+    "body": {
+      "job": 24,
+      "iteration": 2,
+      "agent": "a860bb57d860b5d91",
+      "report": {
+        "path": "reports/external-review/24.json",
+        "sha256": "2f9e58434388e61c0e4569947604bd9610534fbfa1abbd94b6110ec12254be2c"
+      }
+    }
+  },
+  {
+    "seq": 28,
+    "type": "remote-review.fetched",
+    "by": "review-fetch.sh",
+    "body": {
+      "change": 21,
+      "head": "a7940b5dbc80db4d6679717916e0da9cb28a94b4",
+      "threads": 4,
+      "bots": [
+        "review-bot"
+      ],
+      "report": {
+        "path": "reports/remote-review/28.json",
+        "sha256": "e07734081dade64bef8b55d28f8b3e9ba1e60f5ad8cc6720044c0259cfc8d893"
+      }
+    }
+  },
+  {
+    "seq": 29,
+    "type": "gate.answered",
+    "by": "record-gate-answer.sh",
+    "body": {
+      "record": "jobs",
+      "subject": "cf5d12ad0ab227a9fa9a07f7abfff5027ab2c2c9901b87cb9139c5453d95062a",
+      "question": "A new external-review job (shell, clean-code) is ready. It would judge the re-fetched review of MR !42 (4 threads, still at a7940b5) on the shout-flag tree, with the first verdict as earlier input. Approve it?",
+      "accept": "Approve (Recommended)",
+      "answer": "Approve (Recommended)",
+      "accepted": true
+    }
+  },
+  {
+    "seq": 30,
+    "type": "job.defined",
+    "by": "job-define.sh",
+    "body": {
+      "kind": "external-review",
+      "plugins": {
+        "language": "shell",
+        "standards": [
+          "clean-code"
+        ]
+      },
+      "input_refs": {
+        "context": 5,
+        "spec": 7,
+        "grills": [
+          3
+        ],
+        "review": 28,
+        "change": 21,
+        "earlier": 27
+      },
+      "work": {
+        "tree": {
+          "use": 8
+        },
+        "loop": {
+          "iteration": 2
+        },
+        "range": {
+          "base": "c8776580bd4c9f632d70473e4fc9e4638256182c",
+          "head": "a7940b5dbc80db4d6679717916e0da9cb28a94b4"
+        }
+      },
+      "approval_gate": {
+        "ref": 29,
+        "position": 1
+      }
+    }
+  },
+  {
+    "seq": 31,
+    "type": "agent.initialized",
+    "by": "job-assigned.sh",
+    "body": {
+      "agent": "a840166023c1a7a47",
+      "base": "code-reviewer",
+      "type": "code-reviewer-shell-clean-code",
+      "plugins": [
+        "language-shell",
+        "language-shell-review",
+        "standard-clean-code",
+        "standard-clean-code-review"
+      ]
+    }
+  },
+  {
+    "seq": 32,
+    "type": "job.assigned",
+    "by": "job-assigned.sh",
+    "body": {
+      "job": 30,
+      "agent": "a840166023c1a7a47",
+      "tree": 8
+    }
+  },
+  {
+    "seq": 33,
+    "type": "external-review.submitted",
+    "by": "submission-event.sh",
+    "body": {
+      "job": 30,
+      "iteration": 2,
+      "agent": "a840166023c1a7a47",
+      "report": {
+        "path": "reports/external-review/30.json",
+        "sha256": "ae07893748f19b3ce67afd2599f6adbd356e87085b6d2c3067259e8e1de60ccc"
+      }
+    }
+  }
+]

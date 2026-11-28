@@ -1,0 +1,94 @@
+13,14d12
+<    1 agent-submission	agents/code-reviewer/scripts/internal/reviewer-facts.sh
+<    1 agent-submission	agents/code-reviewer/scripts/internal/reviewer-stamp-facts.sh
+17d14
+<    1 agent-submission	agents/code-tester/scripts/internal/tester-facts.sh
+21d17
+<    2 agent-submission	main-thread/jobs/track/scripts/main/end-job.sh
+60a57,60
+>    1 dev-base	agents/agent-submission/hooks/pre-tool-use/job-agent-tools.sh
+>    1 dev-base	agents/agent-submission/hooks/pre-tool-use/steps/write-scope.sh
+>    1 dev-base	agents/agent-submission/hooks/subagent-stop/submit-agent-work.sh
+>    1 dev-base	main-thread/dev-base/scripts/lib/agent-name.jq
+65a66,68
+>    1 dev-base	main-thread/jobs/assign/hooks/pre-tool-use/start-from-door.sh
+>    2 dev-base	main-thread/jobs/assign/scripts/main/job-assign.sh
+>    1 dev-base	main-thread/jobs/define/scripts/main/agent-files.sh
+80,84c83,84
+<    2 git-commit	main-thread/git-worktree/scripts/main/worktree-catch-up.sh
+<    1 git-identity	agents/agent-submission/hooks/subagent-stop/steps/working-commit.sh
+<    1 git-identity	main-thread/git-commit/scripts/internal/commit-object.sh
+<    1 git-identity	main-thread/git-commit/scripts/internal/commits-merge.sh
+<    5 git-identity	main-thread/git-commit/scripts/lib/git-commit.sh
+---
+>    1 git-commit	main-thread/git-worktree/scripts/main/worktree-catch-up.sh
+>    4 git-identity	main-thread/git-commit/scripts/lib/git-commit.sh
+91,96c91
+<    1 git-identity	main-thread/git-mount/scripts/main/mount-apply.sh
+<    2 git-identity	main-thread/git-worktree/scripts/main/worktree-catch-up.sh
+<    1 git-identity	main-thread/git-worktree/scripts/main/worktree-chain-sync.sh
+<    1 git-identity	main-thread/git-worktree/scripts/main/worktree-cut.sh
+<    3 git-identity	main-thread/git-worktree/scripts/main/worktree-snapshot.sh
+<    1 git-mount	main-thread/git-commit/scripts/internal/commits-merge.sh
+---
+>    1 git-identity	main-thread/git-worktree/scripts/main/worktree-catch-up.sh
+106,110c101
+<    2 git-worktree	agents/agent-submission/scripts/internal/report-check.sh
+<    1 git-worktree	main-thread/git-commit/scripts/internal/commits-merge.sh
+<    1 git-worktree	main-thread/git-mount/events/mount.made.jq
+<    8 git-worktree	main-thread/git-mount/scripts/main/mount-apply.sh
+<    1 git-worktree	main-thread/git-push/events/push.made.jq
+---
+>    7 git-worktree	main-thread/git-mount/scripts/main/mount-apply.sh
+115d105
+<    2 git-worktree	main-thread/git-worktree/scripts/internal/worktree-busy.sh
+119d108
+<    2 git-worktree	main-thread/git-worktree/scripts/internal/worktree-trees.sh
+131a121
+>    1 git-worktree	main-thread/git-worktree/scripts/main/worktree-trees.sh
+133,143d122
+<    1 git-worktree	main-thread/jobs/assign/scripts/main/job-assign.sh
+<    1 jobs-agent-init	agents/agent-submission/hooks/pre-tool-use/job-agent-tools.sh
+<    1 jobs-agent-init	agents/agent-submission/hooks/pre-tool-use/steps/write-scope.sh
+<    1 jobs-agent-init	agents/agent-submission/hooks/subagent-stop/submit-agent-work.sh
+<    1 jobs-agent-init	main-thread/jobs/agent-init/scripts/lib/agent-name.jq
+<    1 jobs-agent-init	main-thread/jobs/agent-init/scripts/main/agent-files.sh
+<    1 jobs-agent-init	main-thread/jobs/assign/hooks/pre-tool-use/start-from-door.sh
+<    1 jobs-agent-init	main-thread/jobs/assign/hooks/subagent-start/job-assigned.sh
+<    3 jobs-agent-init	main-thread/jobs/assign/scripts/main/job-assign.sh
+<    1 jobs-agent-init	main-thread/jobs/define/scripts/main/job-card.sh
+<    1 jobs-assign	main-thread/jobs/agent-init/events/agent.initialized.jq
+146d124
+<    1 jobs-assign	main-thread/jobs/assign/scripts/main/job-assign.sh
+148,149c126
+<    1 jobs-define	agents/agent-submission/hooks/pre-tool-use/steps/write-scope.sh
+<    3 jobs-define	main-thread/jobs/agent-init/scripts/main/agent-files.sh
+---
+>    1 jobs-assign	main-thread/jobs/define/scripts/lib/job-resolve.jq
+162,163c139,140
+<    3 jobs-track	agents/agent-submission/hooks/subagent-stop/steps/report-pin.sh
+<    1 jobs-track	agents/agent-submission/hooks/subagent-stop/steps/report-stamp.sh
+---
+>    3 jobs-track	agents/agent-submission/hooks/subagent-stop/steps/report-stamp.sh
+>    2 jobs-track	agents/agent-submission/hooks/subagent-stop/steps/report-validation.sh
+167c144
+<    2 jobs-track	agents/agent-submission/scripts/main/recover-submission.sh
+---
+>    1 jobs-track	agents/agent-submission/scripts/main/recover-submission.sh
+175c152
+<    5 jobs-track	agents/code-reviewer/scripts/internal/reviewer-stamp-facts.sh
+---
+>    3 jobs-track	agents/code-reviewer/scripts/internal/reviewer-stamp-facts.sh
+180c157
+<    5 jobs-track	agents/code-tester/scripts/internal/tester-facts.sh
+---
+>    3 jobs-track	agents/code-tester/scripts/internal/tester-facts.sh
+181a159,160
+>    2 jobs-track	main-thread/jobs/assign/scripts/main/job-assign.sh
+>    1 jobs-track	main-thread/jobs/define/scripts/lib/job-resolve.jq
+187c166
+<    1 jobs-track	main-thread/jobs/track/scripts/lib/jobs.jq
+---
+>    2 jobs-track	main-thread/jobs/track/scripts/lib/jobs.jq
+192d170
+<    1 trackers	main-thread/remotes/SKILL.md

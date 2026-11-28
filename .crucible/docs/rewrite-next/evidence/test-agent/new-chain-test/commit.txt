@@ -1,0 +1,16 @@
+crucible(test): cover the retry limit and the 4xx case
+
+cover the retry limit and the 4xx case
+
+Effort: 20261128T142007-0b84-upload-retries
+Job: 129 test-129
+Iteration: 1
+
+commit f3ff9be5d7f993944fadda357be1a8155c2e442d
+Author: Test Agent <test-agent@example.test>
+Signed: N
+
+ tests/Upload/OldClientTest.php    | 1 -
+ tests/Upload/UploadClientTest.php | 1 +
+ tests/fixtures/503.json           | 1 +
+ 3 files changed, 2 insertions(+), 1 deletion(-)

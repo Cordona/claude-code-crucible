@@ -1,0 +1,19 @@
+[
+  {
+    "type": "standin.submitted",
+    "seq": 97,
+    "at": "2026-11-28T14:21:17Z",
+    "by": "submission-event.sh",
+    "claude_session_id": "sess-ba",
+    "body": {
+      "job": 95,
+      "iteration": 1,
+      "agent": "fg00000001",
+      "report": {
+        "path": "reports/build/95.json",
+        "sha256": "e013e28b3e0b6a8abb26e3e2757393e4d1eec26ac52b4481ba662e01945e70c0"
+      },
+      "commit": "89eece0cef529018d42cce541574db4735ed9e92"
+    }
+  }
+]

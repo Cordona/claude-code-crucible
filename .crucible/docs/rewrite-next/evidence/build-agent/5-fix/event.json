@@ -1,0 +1,20 @@
+[
+  {
+    "type": "build-fix.submitted",
+    "seq": 33,
+    "at": "2026-11-28T14:20:36Z",
+    "by": "submission-event.sh",
+    "claude_session_id": "sess-ba",
+    "body": {
+      "job": 31,
+      "iteration": 1,
+      "fix_round": 1,
+      "agent": "f05b2c0606",
+      "report": {
+        "path": "reports/build-fix/31.json",
+        "sha256": "18ff0666c0bd622bf75160e027a268cfd58913f90937996851613eb0349ab4cd"
+      },
+      "commit": "5326bf2bfda0ba373d921eba0fa4773ba1c4c1d9"
+    }
+  }
+]

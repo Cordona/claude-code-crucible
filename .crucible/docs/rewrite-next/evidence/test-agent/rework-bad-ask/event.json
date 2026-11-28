@@ -1,0 +1,20 @@
+[
+  {
+    "type": "job.refused",
+    "seq": 74,
+    "at": "2026-11-28T13:08:33Z",
+    "by": "held-stop.sh",
+    "claude_session_id": "sess-ta",
+    "body": {
+      "job": 71,
+      "iteration": 1,
+      "agent": "fa17fa17fa",
+      "try": 1,
+      "lines": [
+        "answer C-9: applied or cannot",
+        "C-1 is not one of this job's challenges",
+        "C-2 is not one of this job's challenges"
+      ]
+    }
+  }
+]

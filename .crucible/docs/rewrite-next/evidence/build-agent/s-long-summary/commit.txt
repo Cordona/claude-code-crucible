@@ -1,0 +1,14 @@
+crucible(build): retry uploads on 5xx responses with exponential…
+
+retry uploads on 5xx responses with exponential backoff, capped at three attempts, and log each retry with status codes!
+
+Effort: 20261128T142011-0c7d-upload-retries
+Job: 95 build-php-fg0000
+Iteration: 1
+
+commit 89eece0cef529018d42cce541574db4735ed9e92
+Author: Build Agent <build-agent@example.test>
+Signed: N
+
+ app/Upload/Client.php | 1 +
+ 1 file changed, 1 insertion(+)

@@ -1,0 +1,19 @@
+[
+  {
+    "type": "build.submitted",
+    "seq": 146,
+    "at": "2026-11-28T14:22:31Z",
+    "by": "submission-event.sh",
+    "claude_session_id": "sess-ba",
+    "body": {
+      "job": 142,
+      "iteration": 3,
+      "agent": "hb00000001",
+      "report": {
+        "path": "reports/build/142.json",
+        "sha256": "7e043df96927d0407e3d6cf9ad5456cc9c54b032292b260547043f51cdc604a3"
+      },
+      "commit": "3c38b20b21f671e516808661011c04c06ec79cb0"
+    }
+  }
+]

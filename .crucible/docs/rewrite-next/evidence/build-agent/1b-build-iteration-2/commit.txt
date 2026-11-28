@@ -1,0 +1,14 @@
+crucible(build): log each upload retry with its attempt number
+
+log each upload retry with its attempt number
+
+Effort: 20261128T142011-0c7d-upload-retries
+Job: 13 build-php-b71e0c
+Iteration: 2
+
+commit b887b47e9a082416376240c8594d4b97e0aad274
+Author: Build Agent <build-agent@example.test>
+Signed: N
+
+ app/Upload/Client.php | 1 +
+ 1 file changed, 1 insertion(+)
