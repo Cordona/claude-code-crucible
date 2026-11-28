@@ -248,6 +248,16 @@ run sh "$K/git-commit/scripts/internal/commits-merge.sh" --repo "$S/plain" --com
 check "commits-merge.sh on a plain folder: exit 2" is "$rc:$(has "$err" "commits-merge.sh: --repo .*plain is not in a git repository" && echo y)" "2:y"
 
 echo
+echo "=== safe-link.sh: a plain http(s) link, or a refusal"
+SL="$DB/safe-link.sh"
+run sh "$SL" --url 'https://GitLab.Example.com:8443/group/app/-/merge_requests/42?x=1#n'
+check "a link with a port, query and fragment: exit 0, the parts split" is "$rc:$(echo "$out" | jq -r '[.authority, .host, .path] | join(" ")')" "0:gitlab.example.com:8443 gitlab.example.com /group/app/-/merge_requests/42"
+run sh "$SL" --url 'ftp://github.com/x'
+check "not http(s): exit 2, nothing printed" is "$rc:$out" "2:"
+run sh "$SL" --url 'https://github.com/x y'
+check "a space in the link: exit 2, nothing printed" is "$rc:$out" "2:"
+
+echo
 echo "=== the scripts' contracts"
 if command -v shellcheck >/dev/null 2>&1; then
 	check "shellcheck -x -o all is clean" shellcheck -x -o all "$R"/domains/software-development/core/main-thread/dev-base/scripts/internal/*.sh

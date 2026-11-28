@@ -1,12 +1,12 @@
 [
   {
     "type": "job.refused",
-    "seq": 116,
-    "at": "2026-11-28T07:43:46Z",
+    "seq": 106,
+    "at": "2026-11-28T14:21:10Z",
     "by": "held-stop.sh",
     "claude_session_id": "sess-ta",
     "body": {
-      "job": 113,
+      "job": 103,
       "iteration": 1,
       "agent": "9e9e9e9e00",
       "try": 1,

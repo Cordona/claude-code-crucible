@@ -78,12 +78,11 @@ for script in "${K}"/jobs-track/scripts/internal/*.sh "${K}"/agent-submission/ho
 	out=$(sh "${script}" --help 2>&1); rc=$?
 	check "${script##*/} --help" sh -c '[ "$1" -eq 0 ] && printf "%s" "$2" | grep -q "^usage: " && printf "%s" "$2" | grep -q "^Exit:"' _ "${rc}" "${out}"
 done
-check 'report-hash.sh --help' sh "${K}/jobs-track/scripts/internal/report-hash.sh" --help
 check 'commit-message.sh --help no longer says "No effort key"' sh -c '! sh "$1" --help | grep -q "No effort key"' _ "${K}/git-commit/scripts/main/commit-message.sh"
 check 'event-write.sh --help names the rules'"'"' search path' has "$(sh "${EW}" --help)" 'include "<component>/scripts/lib/<module>"'
 check 'no rule includes a lib by a relative search path' sh -c '! grep -rq "search:" "$1"/jobs-track/events "$1"/code-builder/events "$1"/code-tester/events' _ "${K}"
-check 'the domain no longer sources crucible-events'"'"' sha256.sh' sh -c '! grep -rq "sha256.sh" "$1"/main-thread/jobs/track "$1"/agents' _ "${R}/domains/software-development/core"
-check 'commit-message.sh --help takes the job'"'"'s kind, with no list of kinds' sh -c 'h=$(sh "$1" --help); printf "%s" "$h" | grep -q "takes its job.s kind" && ! printf "%s" "$h" | grep -qE "crucible\((build|fix|test)\)"' _ "${K}/git-commit/scripts/main/commit-message.sh"
+check 'the pin and the view hash through crucible-events'"'"' sha256.sh, with no hash script of their own' sh -c 'grep -q "crucible-events/scripts/lib/sha256.sh" "$1"/agents/agent-submission/hooks/subagent-stop/steps/report-pin.sh && grep -q "crucible-events/scripts/lib/sha256.sh" "$1"/main-thread/jobs/track/scripts/internal/events-view.sh && ! find "$1" -name report-hash.sh | grep -q .' _ "${R}/domains/software-development/core"
+check 'commit-message.sh --help lists no kinds' sh -c 'h=$(sh "$1" --help); ! printf "%s" "$h" | grep -qE "crucible\((build|fix|test)\)"' _ "${K}/git-commit/scripts/main/commit-message.sh"
 check 'trailers.sh lists no kinds' sh -c '! grep -qE "build or fix|crucible\((build|fix|test)\)" "$1"' _ "${K}/agent-submission/scripts/lib/trailers.sh"
 check 'agent-submission holds no report rules and no event rule: plumbing only' sh -c '[ "$(ls "$1/agent-submission/scripts/lib")" = "$(printf "stamps.jq\nstop-lock.sh\ntrailers.sh")" ] && [ ! -e "$1/agent-submission/events" ]' _ "${K}"
 check 'code-builder owns its rules: a common lib and one rules file per kind' sh -c 'cd "$1/code-builder/scripts/lib" && [ "$(ls)" = "$(printf "build-fix-report.jq\nbuild-report.jq\nbuilder-common.jq")" ]' _ "${K}"
@@ -197,16 +196,13 @@ check 'the report is pinned read-only' read_only "${REPORT}"
 check 'the empty impact list was pruned before the pin' jq -e 'has("impact") | not' "${REPORT}"
 check 'the commit is the tree'"'"'s new HEAD' is "$(git -C "${TREE}" rev-parse HEAD)" "${COMMIT_1A}"
 check 'the working commit is unsigned' is "$(git -C "${TREE}" log -1 --format=%G?)" N
-check 'the commit message: subject, the whole summary as the body, then Effort, Job, Iteration and the setup' is "$(message_of)" "crucible(build): add a retry limit to the upload client
+check 'the commit message: subject, the whole summary as the body, then Effort, Job and Iteration' is "$(message_of)" "crucible(build): add a retry limit to the upload client
 
 add a retry limit to the upload client
 
 Effort: ${effort_name}
 Job: ${JOB} build-php-af6bac
-Iteration: 1
-Language: php
-Framework: laravel
-Standards: security, observability, persistence"
+Iteration: 1"
 check 'the report is never committed' sh -c '! git -C "$1" show --stat HEAD | grep -q reports/' _ "${TREE}"
 check 'the commit is on the effort'"'"'s branch' is "$(git -C "${TREE}" symbolic-ref HEAD)" "refs/heads/crucible/${effort_name}/upload"
 
@@ -286,16 +282,13 @@ printf 'target=$1\n' >>"${TREE}/a.sh"
 write_report quote-build.json
 stop 5-quote-build
 check 'the build under the fix: build.submitted, iteration 1' is "$(ev '"\(.type) \(.body.iteration)"')" 'build.submitted 1'
-check 'a setup with no framework: no Framework trailer' is "$(message_of)" "crucible(build): read the upload target from the first argument
+check 'a build on another tree: Effort, Job and Iteration' is "$(message_of)" "crucible(build): read the upload target from the first argument
 
 read the upload target from the first argument
 
 Effort: ${effort_name}
 Job: ${JOB} build-shell-f05b2c
-Iteration: 1
-Language: shell
-Standards: security, clean-code
-Model: opus"
+Iteration: 1"
 dispatch fix-1
 printf '#!/bin/sh\n# a.sh\necho "$1"\ntarget="$1"\n' >"${TREE}/a.sh"
 write_report 5.json
@@ -305,17 +298,14 @@ check 'build-fix.submitted, iteration 1, fix round 1' is "$(ev '"\(.type) \(.bod
 check 'a build-fix report lives at reports/build-fix/<job seq>.json' is "$(ev '.body.report.path')" "reports/build-fix/${JOB}.json"
 check 'the body prints job, iteration, fix_round, agent, report, commit' is "$(ev '.body | keys_unsorted | join(",")')" 'job,iteration,fix_round,agent,report,commit'
 check 'the builder reused for the fix keeps its agent id' is "$(ev '.body.agent')" f05b2c0606
-check 'the trailers: Effort, Job, Iteration, Fix-Round, then the setup with Model' is "$(message_of)" "crucible(build-fix): quote variables in a.sh and b.sh
+check 'the trailers: Effort, Job, Iteration, Fix-Round, with no setup' is "$(message_of)" "crucible(build-fix): quote variables in a.sh and b.sh
 
 quote variables in a.sh and b.sh
 
 Effort: ${effort_name}
 Job: ${JOB} fix-shell-f05b2c
 Iteration: 1
-Fix-Round: 1
-Language: shell
-Standards: security, clean-code
-Model: opus"
+Fix-Round: 1"
 check 'the pinned report holds the three fixes' is "$(jq -r '[.fixes[].status] | join(",")' "${REPORT}")" 'done,partly,declined'
 
 echo "=== 6a: a fix that declines a finding the human sent back is refused"
@@ -641,9 +631,9 @@ check 'a 120-character summary is accepted and handed in end to end' sh -c '[ -z
 LONG_COMMIT=$(git -C "${TREE}" rev-parse HEAD)
 check 'its commit'"'"'s subject is the cut one, within 72' sh -c '[ "$(git -C "$1" log -1 --format=%s)" = "$2" ] && [ "$(printf "%s" "$2" | jq -Rr length)" -le 72 ]' _ "${TREE}" "${expected_subject}"
 check 'its body holds the whole summary' is "$(git -C "${TREE}" log -1 --format=%B | sed -n 3p)" "${LONG}"
-check 'git still reads the trailers, last: Effort, Job, Iteration' is "$(git -C "${TREE}" log -1 --format=%B | git -C "${TREE}" interpret-trailers --parse | cut -d: -f1 | tr '\n' ' ')" 'Effort Job Iteration Language Standards '
+check 'git still reads the trailers, last: Effort, Job, Iteration' is "$(git -C "${TREE}" log -1 --format=%B | git -C "${TREE}" interpret-trailers --parse | cut -d: -f1 | tr '\n' ' ')" 'Effort Job Iteration '
 check 'the submission event names that commit' is "$(ev '.body.commit')" "${LONG_COMMIT}"
-check 'the kind and the job read back from the subject and trailers, as recovery reads them' sh -c '. "$1"; tr_read "$2" "$3" | jq -e --arg j "$4" ".kind == \"build\" and .job == (\$j | tonumber) and .iteration == 1"' _ "${K}/agent-submission/scripts/lib/trailers.sh" "${TREE}" "${LONG_COMMIT}" "${JOB}"
+check 'the job read back from the trailers, as recovery reads them' sh -c '. "$1"; tr_read "$2" "$3" | jq -e --arg j "$4" ".job == (\$j | tonumber) and .iteration == 1"' _ "${K}/agent-submission/scripts/lib/trailers.sh" "${TREE}" "${LONG_COMMIT}" "${JOB}"
 
 standin_job f-long-finish fh00000002
 jq -n --arg s "${LONG}" '{summary: $s, gates: [{gate: "test", result: "pass"}]}' >"${REPORT}"; chmod 600 "${REPORT}"
@@ -842,7 +832,7 @@ jq '.hooks.PreToolUse |= map(select(.matcher != "Bash|Write|Edit"))' "${S}/setti
 out=$(sh "${R}/framework/core/install/install-check.sh" --settings "${S}/no-writes-hook.json" 2>&1); rc=$?
 check 'install-check.sh sees the hook: without it, it is missing' sh -c '[ "$1" -eq 1 ] && printf "%s" "$2" | grep -qF "missing: PreToolUse hook [Bash|Write|Edit]"' _ "${rc}" "${out}"
 check 'the reviewer has Write, not Edit' sh -c 'grep -qx "tools: Read, Grep, Glob, Write, Bash, WebFetch" "$1"' _ "${K}/code-reviewer/code-reviewer.md"
-check 'its line says it changes nothing but its report' grep -qF -- '- Change nothing but your report, and run no command that writes. A reviewer that edits the code is reviewing its own work.' "${K}/code-reviewer/code-reviewer.md"
+check 'its line says it runs no command that writes' grep -qF -- '- Run no command that writes: a reviewer that changes the code is reviewing its own work.' "${K}/code-reviewer/code-reviewer.md"
 check 'agent-conduct holds no denied-command line' sh -c '! grep -qF "A denied command" "$1/agent-conduct/SKILL.md"' _ "${K}"
 
 echo "=== the permission hook: a job agent's ask on a compound command"

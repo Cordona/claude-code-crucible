@@ -1,6 +1,6 @@
-# Jobs: handoff (2026-11-27, before compaction)
+# Jobs: handoff (updated 2026-11-28)
 
-Everything is uncommitted in `new-rewrite/` (about 138 files). Never commit or push unasked.
+Pushed up to the SD coupling sweep (2026-11-28, after e31217ed). Never commit or push unasked; the owner may say "do it directly" (no git-operator). Never commit logs, raw transcripts or embedded repos (public repo): stage paths one by one, never `git add -A` on rewrite-next.
 
 ## What exists and is proven
 
@@ -46,14 +46,19 @@ One `job.defined`; kinds as JSON in `jobs/define/kinds/`; everything job-related
     - task #85, closed by the handback check; `source` is drop-and-stamp;
     - task #84: the remote watch skill, design talk first;
     - where `agent-init` moves (owner's call: `main-thread/jobs/agents` or `main-thread/agent-init`).
-- Then the fix loop: build-fix, test-fix, re-review (`fix.chosen`, rounds, earlier findings); then delete `job.dispatched` and `iteration.jq`.
+- Then the fix loop: build-fix, test-fix, re-review (`fix.chosen`, rounds, earlier findings); then delete `job.dispatched` and `iteration.jq`, with the legacy branches in `jobs.jq` (`jobs_dispatch`, `jobs_assignment`), `job.assigned.jq`'s second shape, `end-gone-jobs.sh`'s `.body.session` fallback, and `rs_lens`'s fallback to a frozen job's `lens` (`code-reviewer/scripts/lib/reviewer-stamps.jq`).
 - Later (owner idea): a main skill to watch a remote. After a PR/MR opens, main offers to poll it for reviews on a schedule (default every 10 min); after we push fixes, to poll for the re-review; after our foreign review, to poll whether it was addressed. Talk the design first. Builds on `remotes/` (`remote-review.fetched`). A floating piece, its own skill, a candidate step for an adaptive flow (a `flow-step.json` like git-push's).
-- agent-init has no SKILL.md by design: main reaches agent-files.sh only through the command job-card.sh prints (owner asked 2026-11-27; proposed to keep it so).
+- agent-init has its own SKILL.md (2026-11-28): it stays one piece, how a job agent is put together; job-card.sh's hint is a fact only.
+- **Pushed 2026-11-28:** d2a7553 (code) and e31217ed (docs). Old lab logs, raw agent transcripts and the dispatch kits stay untracked and never committed.
+- **Done 2026-11-28:**
+  - the coupling talk: `specs/coupling-talk.md`;
+  - the SD coupling audit and sweep: `reports/coupling-audit-sd/report.md`, verified by Fable (`fable-sweep-verification.md`), live run 7 in `evidence/jobs-live/results.md`.
+- **Live run 7's four findings, all from before the sweep:** a build and its review in one proposal; a review defined before its build commits gets an empty range; a one-turn flow starts the agent before its file is known; an external review of our MR runs on the build's tree.
 - **Next after the push (owner, 2026-11-28), in this order:**
-  1. **The coupling audit, one big one, verified by Fable.** Find the coupling that crept back in against the owner's rule: loosely coupled and highly cohesive, so a change in one thing doesn't cascade. Seen: moving agent-init touched 7 scripts in 3 components, which source its libs by installed path; moving the plugins touched none. Map every component-to-component edge (sourced libs, called scripts, events, hard-wired paths), judge each as a contract or a reach-in, fix the reach-ins, and prove it with the evidence runs.
+  1. ~~The coupling audit~~: done.
   2. **The shared agent pieces:** agent-conduct, agent-report and agent-submission, perhaps under `agents/shared/`, one folder per piece, not split into skills and hooks. The installed names change with the group prefix.
   3. **Main's pieces in `main-thread` only?** `agents/` would know only what concerns subagents (owner unsure). Candidates: `agent-submission/scripts/main/recover-submission.sh`; who owns agent-init's libs, which the agent-side hooks source.
-  4. **Missing skills:** jobs/agent-init and jobs/track (main runs their scripts); dev-base is plumbing.
+  4. **Missing skills:** jobs/track (main runs its scripts); agent-init got its own; dev-base is plumbing.
   5. **Adaptive flow step candidates in software development:** `build`, `test` and `review` in a `work` stage (jobs-define and jobs-assign); `review-change` and `judge-review` (remotes). Not steps: agent-init, track, dev-base, code-context, trackers.
 - Later (owner, 2026-11-28): the installation logic as a whole was never designed together; refine how the framework installs at some point. Today: components link flat into skills/, a group's folders get its name as a prefix (jobs/define → jobs-define).
 - Later: `cut-worktree` step's place in the catalogue (owner: think later); work steps build/test/review in the flow catalogue; the Never line's reach.

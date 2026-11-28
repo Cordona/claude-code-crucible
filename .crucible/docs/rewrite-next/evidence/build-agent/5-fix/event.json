@@ -2,7 +2,7 @@
   {
     "type": "build-fix.submitted",
     "seq": 33,
-    "at": "2026-11-28T07:41:08Z",
+    "at": "2026-11-28T14:20:36Z",
     "by": "submission-event.sh",
     "claude_session_id": "sess-ba",
     "body": {
@@ -14,7 +14,7 @@
         "path": "reports/build-fix/31.json",
         "sha256": "18ff0666c0bd622bf75160e027a268cfd58913f90937996851613eb0349ab4cd"
       },
-      "commit": "d94b3824ab220e6bff6f9d997914e4410a5ded72"
+      "commit": "5326bf2bfda0ba373d921eba0fa4773ba1c4c1d9"
     }
   }
 ]

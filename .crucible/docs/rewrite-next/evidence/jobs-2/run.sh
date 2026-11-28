@@ -163,7 +163,7 @@ check 'a plan rework with no plan, and neither a challenge nor words: refused, b
 echo "=== 2. the card names the agent files; the jobs are defined"
 t="t-jobs-$(date +%s)-$$"
 sh "${J}/job-card.sh" --effort "${effort}" --proposal "${PBR}" >"${S}/work/card.md" 2>"${S}/work/card.err"
-check 'the card'"'"'s run names agent-files.sh and the proposal' has "$(cat "${S}/work/card.err")" "agent-files.sh --proposal ${PBR}"
+check 'the card'"'"'s run says the agent files are due by the next turn, from the proposal' has "$(cat "${S}/work/card.err")" "needs its agent file by the next turn: write the jobs' agent files from ${PBR}"
 gate_hooks "${S}/work/card.md" "${t}" 'Approve (Recommended)'
 GATE=$(sh "${ER}" --effort "${effort}" --type gate.answered | jq '.[-1].seq')
 run "${J}/job-define.sh" --effort "${effort}" --gate "${GATE}"
@@ -201,7 +201,7 @@ check 'run again: both already there, none rewritten' sh -c '[ "$(printf "%s" "$
 
 echo "=== 4. the door"
 run "${DOOR}" --effort "${effort}" --job "${BUILD}"
-check 'a build that cuts its tree: refused until the tree is cut, the line says how' has "${ERR}" "cuts its tree: cut it with git-worktree's worktree-cut.sh (repo ${repo}, from checkout)"
+check 'a build that cuts its tree: refused until the tree is cut, the line says how' has "${ERR}" "cuts its tree: it needs a worktree.cut of repo ${repo} from checkout; give its seq with --tree"
 run "${DOOR}" --effort "${effort}" --job "${BUILD}" --tree "${TREE}"
 check 'a tree another job already uses is refused as a fresh cut' sh -c '[ "$1" -eq 2 ] && printf "%s" "$2" | grep -q "is already another job.s tree; job $3 cuts a fresh one"' _ "${RC}" "${ERR}" "${BUILD}"
 sh "${K}/git-worktree/scripts/main/worktree-cut.sh" --effort "${effort}" --repo "${repo}" --name tree-b --from checkout >/dev/null
@@ -219,7 +219,7 @@ RCALL=$(printf '%s' "${OUT}" | tail -n 1)
 check 'the review'"'"'s call, with its range' sh -c 'printf "%s" "$1" | jq -r .prompt | grep -q "^Range: [0-9a-f]\{40\}\.\.[0-9a-f]\{40\}$"' _ "${RCALL}"
 mv "${S}/cfg/agents/${RT}.md" "${S}/work/rt.md"; rm -f "${NOTES}/cold-${REVIEW}.json"
 run "${DOOR}" --effort "${effort}" --job "${REVIEW}"
-check 'no agent file: refused, naming agent-files.sh' sh -c '[ "$1" -eq 2 ] && printf "%s" "$2" | grep -q "run jobs-agent-init.s agent-files.sh"' _ "${RC}" "${ERR}"
+check 'no agent file: refused, saying the agent needs its file' sh -c '[ "$1" -eq 2 ] && printf "%s" "$2" | grep -q "a fresh agent needs its file"' _ "${RC}" "${ERR}"
 mv "${S}/work/rt.md" "${S}/cfg/agents/${RT}.md"
 run "${DOOR}" --effort "${effort}" --job "${REVIEW}"
 run "${DOOR}" --effort "${effort}" --job "${REVIEW}" --hot a0000001

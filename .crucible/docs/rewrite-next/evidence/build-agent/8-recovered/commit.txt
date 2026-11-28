@@ -2,14 +2,11 @@ crucible(build): cap the upload retries at three
 
 cap the upload retries at three
 
-Effort: 20261128T074056-af5d-upload-retries
+Effort: 20261128T142011-0c7d-upload-retries
 Job: 38 build-php-a7c9e4
 Iteration: 1
-Language: php
-Framework: laravel
-Standards: security
 
-commit c44c9767c259e051bad55ce583744fac753b441a
+commit 70e8df08b8620b364fbbb8a6944ff3b964d68f74
 Author: Build Agent <build-agent@example.test>
 Signed: N
 

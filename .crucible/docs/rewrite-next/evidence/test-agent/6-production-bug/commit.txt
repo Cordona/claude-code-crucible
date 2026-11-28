@@ -2,14 +2,11 @@ crucible(test): cover the retry limit and the 4xx case
 
 cover the retry limit and the 4xx case
 
-Effort: 20261128T074304-4337-upload-retries
-Job: 102 test-102
+Effort: 20261128T142007-0b84-upload-retries
+Job: 92 test-92
 Iteration: 1
-Language: php
-Framework: laravel
-Standards: testing, security
 
-commit c4e3a753d656a503dbb455c0cae0b72343788df5
+commit 4ad7ba0b212e9e43a225191ef88384e119c661fb
 Author: Test Agent <test-agent@example.test>
 Signed: N
 

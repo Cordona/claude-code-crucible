@@ -131,3 +131,27 @@ Fresh sandbox; `SEED=1 remotes-live.sh setup` plants a plain defect outside the 
 - our hook refuses, takes the repair and writes no second submission (build-agent).
 
 **Watch item for real use:** a job refused twice, and what main does when it resumes that agent on its own. Not provoked.
+
+## Seventh run: after the coupling sweep (2026-11-28)
+
+A fresh sandbox, on the tree after the SD coupling sweep with agent-init restored. The logs are `out-sweep/events.json` (build and review) and `out-sweep-remotes/events.json` (the remote kinds).
+
+| Job | Kind | Chain | Result |
+|---|---|---|---|
+| 10 | build | 8 worktree.cut → 9 gate → 10 job.defined → 13 agent.initialized → 14 assigned → 15 build.submitted | Accepted. Pinned through core's sha256 lib; the working commit carries Effort, Job and Iteration only |
+| 17 | review (clean-code) | 16 gate → 17 job.defined → 18 agent.initialized → 19 assigned → 20 review.submitted | Accepted. Its finding is stamped `CLEAN-CODE-01`, from the job's first standard |
+| 24 | external-review | 21 remote-change.fetched → 22 remote-review.fetched → 23 gate → 24 job.defined → 25 agent.initialized → 26 assigned → 27 external-review.submitted | Accepted |
+| 30 | external-review, the second pass | 28 remote-review.fetched → 29 gate → 30 job.defined (`earlier 27`) → 31 agent.initialized → 32 assigned → 33 external-review.submitted | Accepted. The reviewer's facts found the earlier judgement's fetch through `job-of.sh`: `judge: []` for the unchanged review |
+
+No refusal, no fault, no stall.
+
+**What held, live:**
+- The restored agent-init: main found the agent-files step through the `jobs-agent-init` skill from the card's fact-only hint, with no path, and `agent.initialized` was written by its rule.
+- The door sourcing agent-init's `agent-type.sh`.
+- agent-submission's steps passing `--events` to the facts scripts.
+
+**Found, all before the sweep (not caused by it):**
+1. **A build and its review in one proposal:** writing the build makes the review's iteration stale. The review was refused at define, and main resolved it and showed it again.
+2. **A review defined before its build commits gets an empty range.** Main noticed, resolved it again over the build's commit, and asked. Job 12 stays defined and never starts.
+3. **The whole flow ran in one turn:** card, question, both definitions, the start. The agent file written at the card was not yet known to Claude Code, so the first start failed. Main explained it and waited; the start went through at the human's next message. The agent files' "from the next turn" timing holds; one turn is not enough.
+4. **The external review of our merge request ran on the build's tree** (shout-flag), not a tree of the merge request's head. The range came from the change.

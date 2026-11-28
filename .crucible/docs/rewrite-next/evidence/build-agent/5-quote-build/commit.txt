@@ -2,14 +2,11 @@ crucible(build): read the upload target from the first argument
 
 read the upload target from the first argument
 
-Effort: 20261128T074056-af5d-upload-retries
+Effort: 20261128T142011-0c7d-upload-retries
 Job: 28 build-shell-f05b2c
 Iteration: 1
-Language: shell
-Standards: security, clean-code
-Model: opus
 
-commit 1e0292cd7e816beee140cf8039ef1fe9590f60fc
+commit 91b298823773704440b9766dd20b5917e5da137a
 Author: Build Agent <build-agent@example.test>
 Signed: N
 

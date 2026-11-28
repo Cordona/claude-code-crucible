@@ -2,7 +2,7 @@
   {
     "type": "test-plan.challenged",
     "seq": 41,
-    "at": "2026-11-28T07:45:38Z",
+    "at": "2026-11-28T14:20:36Z",
     "by": "submission-event.sh",
     "claude_session_id": "sess-ra",
     "body": {

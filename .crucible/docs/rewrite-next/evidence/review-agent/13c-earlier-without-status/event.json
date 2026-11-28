@@ -2,7 +2,7 @@
   {
     "type": "job.ended",
     "seq": 104,
-    "at": "2026-11-28T07:46:02Z",
+    "at": "2026-11-28T14:21:08Z",
     "by": "fault-ended.sh",
     "claude_session_id": "sess-ra",
     "body": {

@@ -122,7 +122,7 @@ REPO=$(cd "$S/repo" && pwd -P)
 F=$(sh $EF/main/effort-start.sh --name push-work); FN=${F##*/}
 sh $GW/main/worktree-cut.sh --effort "$F" --repo "$S/repo" --name one --from checkout >/dev/null 2>&1
 ONE1=$(tree_commit one a.txt "$F")
-check "tree one is cut through git-worktree and holds a commit" is "$(git -C "$S/repo" rev-parse "$(branch one)"):$(sh $GW/internal/worktree-trees.sh --effort "$F" --name one | jq -r '.[0].branch')" "$ONE1:crucible/$FN/one"
+check "tree one is cut through git-worktree and holds a commit" is "$(git -C "$S/repo" rev-parse "$(branch one)"):$(sh $GW/main/worktree-trees.sh --effort "$F" --name one | jq -r '.[0].branch')" "$ONE1:crucible/$FN/one"
 
 echo
 echo "=== push-remote.sh"
@@ -300,7 +300,7 @@ hand_event "$P" worktree.cut "$(cut_body away /nonexistent-gp "crucible/$PN/away
 hand_event "$P" worktree.cut "$(cut_body nobranch "$S/repo" "crucible/$PN/nobranch")"
 hand_event "$P" worktree.cut "$(cut_body real "$S/repo" "crucible/$PN/real")"
 git -C "$S/repo" branch "crucible/$PN/real" "$HEAD0"
-check "the hand-written cuts read back as live trees" is "$(sh $GW/internal/worktree-trees.sh --effort "$P" | jq -c 'map(.name)')" '["prot","rel","feat","away","nobranch","real"]'
+check "the hand-written cuts read back as live trees" is "$(sh $GW/main/worktree-trees.sh --effort "$P" | jq -c 'map(.name)')" '["prot","rel","feat","away","nobranch","real"]'
 for c in "prot:the protected branch main" "rel:the protected branch release/1.0" "feat:feature/x is not a crucible/ branch" "away:is not there" "nobranch:is gone"; do
 	run sh $GP/main/push-tree.sh --effort "$P" --name "${c%%:*}" --remote origin
 	check "tree ${c%%:*}: exit 2, ${c#*:}, nothing on the remote" is "$rc:$(has "$err" "${c#*:}" && echo y)" "2:y"

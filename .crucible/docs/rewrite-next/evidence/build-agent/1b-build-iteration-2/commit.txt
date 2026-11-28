@@ -2,14 +2,11 @@ crucible(build): log each upload retry with its attempt number
 
 log each upload retry with its attempt number
 
-Effort: 20261128T074056-af5d-upload-retries
+Effort: 20261128T142011-0c7d-upload-retries
 Job: 13 build-php-b71e0c
 Iteration: 2
-Language: php
-Framework: laravel
-Standards: security, observability, persistence
 
-commit 874002a59668bc4954f427da00bb6845a9efaadf
+commit b887b47e9a082416376240c8594d4b97e0aad274
 Author: Build Agent <build-agent@example.test>
 Signed: N
 

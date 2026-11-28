@@ -94,9 +94,9 @@ write job.refused held-stop.sh "${REF}, \"try\": 2}"; rc=$?
 check 'a first refusal must be try 1' sh -c '[ "$1" -eq 2 ] && printf "%s" "$2" | grep -qF "try must be 1"' _ "${rc}" "${SAID}"
 write job.refused held-stop.sh "{\"job\": ${JOB}, \"iteration\": 1, \"agent\": \"a0000001\", \"lines\": [], \"try\": 1}"; rc=$?
 check 'a refusal with no repair lines is refused' sh -c '[ "$1" -eq 2 ] && printf "%s" "$2" | grep -qF "lines must be the repair lines"' _ "${rc}" "${SAID}"
-check 'try 1 is accepted' write job.refused held-stop.sh "${REF}, \"try\": 1}"
 write job.ended held-stop.sh "{\"job\": ${JOB}, \"iteration\": 1, \"agent\": \"a0000001\", \"reason\": \"gave-up\"}"; rc=$?
-check 'gave-up after one refusal is refused' sh -c '[ "$1" -eq 2 ] && printf "%s" "$2" | grep -qF "after its second job.refused"' _ "${rc}" "${SAID}"
+check 'gave-up with no refusal is refused' sh -c '[ "$1" -eq 2 ] && printf "%s" "$2" | grep -qF "gives up only after a job.refused"' _ "${rc}" "${SAID}"
+check 'try 1 is accepted' write job.refused held-stop.sh "${REF}, \"try\": 1}"
 write job.refused held-stop.sh "${REF}, \"try\": 1}"; rc=$?
 check 'try 1 again is refused: try must be 2' sh -c '[ "$1" -eq 2 ] && printf "%s" "$2" | grep -qF "try must be 2"' _ "${rc}" "${SAID}"
 check 'try 2 is accepted' write job.refused held-stop.sh "${REF}, \"try\": 2}"
@@ -108,8 +108,8 @@ check 'an ended job is refused no more' sh -c '[ "$1" -eq 2 ] && printf "%s" "$2
 echo "=== job.ended: each reason has its writers and its fields"
 job a0000002 sess-main || exit 1
 FAULT="{\"job\": ${JOB}, \"iteration\": 1, \"agent\": \"a0000002\", \"reason\": \"fault\""
-write job.ended fault-ended.sh "${FAULT}, \"step\": \"stamp\", \"fault\": \"x\"}"; rc=$?
-check 'before acceptance a fault is at check or hook: stamp is refused' sh -c '[ "$1" -eq 2 ] && printf "%s" "$2" | grep -qF "a later fault stalls it"' _ "${rc}" "${SAID}"
+write job.ended fault-ended.sh "${FAULT}, \"step\": \"the check\", \"fault\": \"x\"}"; rc=$?
+check 'a step that is no one word is refused' sh -c '[ "$1" -eq 2 ] && printf "%s" "$2" | grep -qF "step must be the step that failed"' _ "${rc}" "${SAID}"
 write job.ended fault-ended.sh "${FAULT}, \"step\": \"check\"}"; rc=$?
 check 'a fault without its line is refused' sh -c '[ "$1" -eq 2 ] && printf "%s" "$2" | grep -qF "fault must be the one line"' _ "${rc}" "${SAID}"
 write job.ended recover-submission.sh "${FAULT}, \"step\": \"check\", \"fault\": \"x\"}"; rc=$?
@@ -126,8 +126,8 @@ check 'the job is ended' is "$(state "${JOB}")" ended
 echo "=== job.stalled: accepted, waiting for its hand-in"
 job a0000003 sess-main || exit 1
 STALL="{\"job\": ${JOB}, \"iteration\": 1, \"agent\": \"a0000003\""
-write job.stalled end-gone-jobs.sh "${STALL}, \"step\": \"commit\", \"fault\": \"x\"}"; rc=$?
-check 'the no-stop writers stall a job only at step event' sh -c '[ "$1" -eq 2 ] && printf "%s" "$2" | grep -qF "step must be one of event"' _ "${rc}" "${SAID}"
+write job.stalled end-gone-jobs.sh "${STALL}, \"step\": \"Gone\", \"fault\": \"x\"}"; rc=$?
+check 'a stall step that is no lowercase word is refused' sh -c '[ "$1" -eq 2 ] && printf "%s" "$2" | grep -qF "step must be the step that failed"' _ "${rc}" "${SAID}"
 check 'job.stalled at commit, by fault-stalled.sh' write job.stalled fault-stalled.sh "${STALL}, \"step\": \"commit\", \"fault\": \"index.lock exists\"}"
 STALLED=${JOB}
 check 'job-of.sh: stalled, not assigned' is "$(state "${STALLED}")" stalled
@@ -178,7 +178,7 @@ sh "${ER}" --effort "${effort}" | jq --argjson n "${before}" '[.[] | select(.seq
 mkdir -p "${E}/no-stop"; cp "${S}/work/gone.json" "${E}/no-stop/events.json"
 check 'it prints nothing: main is never blocked' sh -c '[ -z "$1" ] && [ "$2" -eq 0 ]' _ "${OUT}" "${RC}"
 check 'agent gone, report not pinned: job.ended no-stop, by end-gone-jobs.sh' is "$(jq -c --argjson j "${GONE_JOB}" '[.[] | select(.body.job == $j) | [.type, .by, .body.reason, .body.agent]]' "${S}/work/gone.json")" '[["job.ended","end-gone-jobs.sh","no-stop","g0000001"]]'
-check 'agent gone, report pinned: job.stalled at step event, the report kept' is "$(jq -c --argjson j "${PINNED_JOB}" '[.[] | select(.body.job == $j) | [.type, .body.step, .body.fault]]' "${S}/work/gone.json")" '[["job.stalled","event","the agent ended after its report was pinned"]]'
+check 'agent gone, report pinned: job.stalled at step gone, the report kept' is "$(jq -c --argjson j "${PINNED_JOB}" '[.[] | select(.body.job == $j) | [.type, .body.step, .body.fault]]' "${S}/work/gone.json")" '[["job.stalled","gone","the agent ended after its report was pinned"]]'
 check 'another session'"'"'s job is untouched' is "$(state "${OTHER_JOB}")" assigned
 check 'a running agent'"'"'s job is untouched' is "$(state "${RUNNING_JOB}")" assigned
 check 'a job only dispatched is untouched' is "$(state "${DISPATCHED_JOB}")" dispatched

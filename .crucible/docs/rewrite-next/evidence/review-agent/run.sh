@@ -440,7 +440,7 @@ fault() { # fault TEXT LINE STEP EVENT: the stop went through, the human told LI
 dispatch review code-reviewer next n1n1n1n1n1 review-n1n1n1 "{\"base\": \"${BASE}\", \"head\": \"${HEAD}\"}" || echo "    review refused: ${SAID}"
 write_report parallel
 stop 13a-no-lens
-fault 'a review job with no lens: no REVIEW-NN guessed' 'names no lens, so its findings can'"'"'t be given IDs' stamp job.stalled
+check 'a review job given no lens: its IDs start from its first standard' sh -c 'p=$(sh "$1" --effort "$2" --job "$3" | jq -r ".setup.standards[0] | ascii_upcase"); jq -e --arg p "$p" "[.findings[].id] | length > 0 and all(startswith(\$p + \"-\"))" "$4"' _ "${JOB_OF}" "${effort}" "${JOB}" "${REPORT}"
 jq '.threads |= map(if .id == "description" then del(.source) else . end)' "${THREADS}" >"${S}/threads-no-source.json"
 dispatch external-review code-reviewer upload n2n2n2n2n2 external-review-n2n2n2 "{\"lens\": \"security\", \"threads\": \"${S}/threads-no-source.json\"}" || echo "    external review refused: ${SAID}"
 write_report external-9
@@ -509,7 +509,7 @@ done
 echo "=== the new chain: a review defined, assigned to an agent started from its agent file, handed in unchanged"
 new_chain review code-reviewer upload rn00000001 '{}' "{\"base\": \"${BASE}\", \"head\": \"${HEAD}\"}" || echo '    new chain refused'
 got=$(sh "${JOB_OF}" --effort "${effort}" --job "${JOB}" 2>&1)
-check 'job-of.sh shows it as the agent side reads a review: base, range, lens, tree' sh -c 'printf "%s" "$1" | jq -e --arg b "$2" --arg h "$3" --arg t "$4" ".agent_type == \"code-reviewer\" and .base == \$b and .head == \$h and .lens == \"security\" and .tree == \$t and .state == \"assigned\""' _ "${got}" "${BASE}" "${HEAD}" "${TREE}"
+check 'job-of.sh shows it as the agent side reads a review: base, range, its standard, tree' sh -c 'printf "%s" "$1" | jq -e --arg b "$2" --arg h "$3" --arg t "$4" ".agent_type == \"code-reviewer\" and .base == \$b and .head == \$h and .setup.standards[0] == \"security\" and (has(\"lens\") | not) and .tree == \$t and .state == \"assigned\""' _ "${got}" "${BASE}" "${HEAD}" "${TREE}"
 write_report review-1
 stop new-chain-review
 check 'accepted: review.submitted for the defined job, its findings stamped from its lens' sh -c '[ -z "$1" ] && printf "%s" "$2" | jq -e --argjson j "$3" ".type == \"review.submitted\" and .body.job == \$j" && jq -e "all(.findings[]; .id | startswith(\"SECURITY-\"))" "$4"' _ "${HOOK_OUT}" "${EVENT}" "${JOB}" "${REPORT}"

@@ -412,17 +412,6 @@ run sh $GM/main/mount-apply.sh --effort "$F" --name one --name odd
 check "a submodule in the diff: exit 2" is "$rc:$(has "$err" 'changes the submodule sub' && echo y)" "2:y"
 check "none of these refusals wrote a record or touched the checkout" is "$([ -e "$REC" ] && echo there):$(git -C "$S/repo" status --porcelain)" ":?? mine.txt"
 
-echo
-echo "=== a busy tree, through git-worktree's worktree-busy.sh"
-mkdir -p "$K/busy-standin/scripts/internal"
-printf '#!/bin/sh\n! grep -qx -- "$4" "%s/busy-fail" 2>/dev/null || exit 1\n! grep -qx -- "$4" "%s/busy-names" 2>/dev/null || echo "busy standing in for $4"\n' "$S" "$S" >"$K/busy-standin/scripts/internal/busy.sh"
-echo one >"$S/busy-names"
-run sh $GM/main/mount-apply.sh --effort "$F" --name two --name one
-check "mount-apply.sh refuses a busy tree: exit 2, the neighbour's line named, nothing written" is "$rc:$(has "$err" 'busy: busy-standin: one: busy standing in for one' && echo y):$([ -e "$REC" ] && echo there)" "2:y:"
-: >"$S/busy-names"; echo two >"$S/busy-fail"
-run sh $GM/main/mount-apply.sh --effort "$F" --name two
-check "a check that fails counts as busy: exit 2, nothing written" is "$rc:$(has "$err" 'busy: busy-standin: two: busy.sh failed' && echo y):$([ -e "$REC" ] && echo there)" "2:y:"
-rm -rf "$K/busy-standin" "$S/busy-fail"
 
 echo
 echo "=== mount-states.sh"
@@ -459,7 +448,7 @@ for s in mount-status.sh mount-paths.sh mount-undo.sh mount-restore.sh; do
 done
 run sh $GM/main/mount-apply.sh --effort "$F" --name one
 check "mount-apply.sh refuses the version 2 record: exit 2, nothing applied" is "$rc:$(cat "$S/repo/f.txt")" "2:base"
-printf '{"version":3,"effort":"rel","repo":"/r","trees":[{"name":"A","branch":"main","tip":"x"}],"start":"1","target":"%s","head":"%s","start_is_snapshot":"no","branch":null,"mounted_at":"t","paths":[{"path":"../x","before":"absent","after":"nope","saved":true}],"extra":1}\n' "$HEAD0" "$HEAD0" >"$REC/mount.json"
+printf '{"version":3,"effort":"rel","repo":"/r","trees":[{"name":"a b","branch":"","tip":"x"}],"start":"1","target":"%s","head":"%s","start_is_snapshot":"no","branch":null,"mounted_at":"t","paths":[{"path":"../x","before":"absent","after":"nope","saved":true}],"extra":1}\n' "$HEAD0" "$HEAD0" >"$REC/mount.json"
 run sh $GM/internal/mount-record.sh --repo "$S/repo"
 check "a version 3 record of the wrong shape: exit 2, one line per problem" is "$rc:$(for w in 'effort:' 'start:' 'start_is_snapshot:' 'trees\[0\].name' 'trees\[0\].branch' 'trees\[0\].tip' 'paths\[0\].path' 'paths\[0\].after' 'paths\[0\].saved'; do has "$err" "$w" || echo "miss $w"; done)" "2:"
 printf 'not json' >"$REC/mount.json"

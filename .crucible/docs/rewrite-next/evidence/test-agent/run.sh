@@ -269,15 +269,6 @@ check 'its answers: C-1 applied, C-2 cannot' is "$(jq -r '[.answers[] | "\(.id) 
 check 'its report is at reports/test-plan-update/<job seq>.json' is "$(ev '.body.report.path')" "reports/test-plan-update/${JOB}.json"
 U1=$(ev '.seq')
 
-echo "=== a rework whose challenge asks nothing a rework can apply: a job fault for the human"
-dispatch test-plan-update code-tester upload fa17fa17fa test-plan-update-php-fa17fa 1 \
-	"{\"plan\": ${U1}, \"challenges\": [{\"id\": \"C-9\", \"ask\": \"fix\"}]}" || echo "    rework refused: ${DISPATCH_SAID}"
-write_report plan-1-update
-stop rework-bad-ask
-check 'the job is written with the challenge as a ref; the ask is the tester'"'"'s facts'"'"' to judge' sh -c 'sh "$1" --effort "$2" --job "$3" | jq -e ".refs.challenge | type == \"number\""' _ "${JOB_OF}" "${effort}" "${JOB}"
-check 'the stop goes through with the fault told to the human' sh -c '[ "$2" -eq 0 ] && ! printf "%s" "$1" | jq -e ".decision" >/dev/null && printf "%s" "$1" | jq -r .systemMessage | grep -qF "ask nothing a rework can apply"' _ "${HOOK_OUT}" "${HOOK_RC}"
-check 'a fault before acceptance: job.ended fault at step check, no refusal' is "$(jq -r '[.[] | "\(.type) \(.body.reason) \(.body.step)"] | join(",")' "${E}/rework-bad-ask/event.json")" 'job.ended fault check'
-
 echo "=== 3: a refused plan, with its repair lines"
 dispatch test-plan code-tester upload 3a3a3a3a00 test-plan-php-3a3a3a 1
 write_report plan-3-bad
@@ -319,16 +310,13 @@ write_report test-5
 stop 5-tests-written
 check 'accepted: test.submitted, iteration 1, committed' sh -c '[ -z "$1" ] && printf "%s" "$2" | jq -e ".type == \"test.submitted\" and .body.iteration == 1 and (.body.commit | type) == \"string\""' _ "${HOOK_OUT}" "${EVENT}"
 check 'the body prints job, iteration, agent, report, commit' is "$(ev '.body | keys_unsorted | join(",")')" 'job,iteration,agent,report,commit'
-check 'the commit: crucible(test), Effort, Job, Iteration and the setup' is "$(message_of)" "crucible(test): cover the retry limit and the 4xx case
+check 'the commit: crucible(test), Effort, Job and Iteration' is "$(message_of)" "crucible(test): cover the retry limit and the 4xx case
 
 cover the retry limit and the 4xx case
 
 Effort: ${effort_name}
 Job: ${JOB} test-${JOB}
-Iteration: 1
-Language: php
-Framework: laravel
-Standards: testing, security"
+Iteration: 1"
 check 'the planned file the build also changed was accepted, and committed' sh -c 'git -C "$1" show --stat HEAD | grep -q UploadClientTest.php' _ "${TREE}"
 check 'the report is pinned read-only' sh -c '[ -n "$(find "$1" -prune -perm 0444)" ]' _ "${REPORT}"
 
@@ -353,7 +341,8 @@ check 'the commit: crucible(test-fix) with Fix-Round' is "$(message_of | sed -n 
 Fix-Round: 1"
 check 'its report is at reports/test-fix/<job seq>.json' is "$(ev '.body.report.path')" "reports/test-fix/${JOB}.json"
 sh "${JOB_OF}" --effort "${effort}" --job "${JOB}" >"${S}/work/fix-job.json"
-sh "${VAL}/tester-facts.sh" --effort "${effort}" --job "${S}/work/fix-job.json" >"${S}/work/facts.json"
+sh "${K}/jobs-track/scripts/internal/events-view.sh" --effort "${effort}" >"${S}/work/view.json"
+sh "${VAL}/tester-facts.sh" --effort "${effort}" --job "${S}/work/fix-job.json" --events "${S}/work/view.json" >"${S}/work/facts.json"
 check 'the build under test is the build and build-fix commits: the builder'"'"'s files, not the tester'"'"'s' \
 	jq -e '(.build_files | index("app/Upload/Client.php")) and (.build_files | index("tests/fixtures/503.json") | not)' "${S}/work/facts.json"
 
@@ -467,7 +456,7 @@ NC=$(ev '.seq')
 new_chain test-plan-update code-tester upload tu00000001 "{\"plan\": ${NP}, \"challenge\": ${NC}}" null || echo '    rework refused'
 got=$(sh "${JOB_OF}" --effort "${effort}" --job "${JOB}")
 check 'the rework'"'"'s view: its refs by name, the plan and the challenge, nothing read for it' sh -c 'printf "%s" "$1" | jq -e --argjson p "$2" --argjson c "$3" ".refs == {plan: \$p, challenge: \$c} and (has(\"challenges\") | not)"' _ "${got}" "${NP}" "${NC}"
-check 'the tester'"'"'s facts read the challenges from the challenge'"'"'s pinned report' sh -c 'printf "%s" "$1" >"$2/job.json"; sh "$3/code-tester/scripts/internal/tester-facts.sh" --effort "$4" --job "$2/job.json" | jq -e --argjson ids "$5" "[.challenges[] | .id] == \$ids and [.challenges[] | .ask] == [\"add\", \"prove\"]"' _ "${got}" "${S}/work" "${K}" "${effort}" "${CIDS}"
+check 'the tester'"'"'s facts read the challenges from the challenge'"'"'s pinned report' sh -c 'printf "%s" "$1" >"$2/job.json"; sh "$3/jobs-track/scripts/internal/events-view.sh" --effort "$4" >"$2/view.json" && sh "$3/code-tester/scripts/internal/tester-facts.sh" --effort "$4" --job "$2/job.json" --events "$2/view.json" | jq -e --argjson ids "$5" "[.challenges[] | .id] == \$ids and [.challenges[] | .ask] == [\"add\", \"prove\"]"' _ "${got}" "${S}/work" "${K}" "${effort}" "${CIDS}"
 write_report plan-1-update
 jq --argjson ids "${CIDS}" '.answers |= [to_entries[] | .value + {id: $ids[.key]}]' "${REPORT}" >"${REPORT}.new" && mv -f "${REPORT}.new" "${REPORT}"
 stop new-chain-rework

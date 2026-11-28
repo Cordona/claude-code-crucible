@@ -2,7 +2,7 @@
   {
     "type": "job.refused",
     "seq": 151,
-    "at": "2026-11-28T07:42:59Z",
+    "at": "2026-11-28T14:22:32Z",
     "by": "held-stop.sh",
     "claude_session_id": "sess-ba",
     "body": {

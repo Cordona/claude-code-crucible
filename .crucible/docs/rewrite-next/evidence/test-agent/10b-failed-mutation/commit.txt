@@ -2,14 +2,11 @@ crucible(test): cover the retry limit
 
 cover the retry limit
 
-Effort: 20261128T074304-4337-upload-retries
-Job: 113 test-113
+Effort: 20261128T142007-0b84-upload-retries
+Job: 103 test-103
 Iteration: 1
-Language: php
-Framework: laravel
-Standards: testing, security
 
-commit 846f9e85029c911611a86e724d38ea8da737b193
+commit 6f090a98c391f5f0ba6eb2c8ed2aefbd1c0898bb
 Author: Test Agent <test-agent@example.test>
 Signed: N
 

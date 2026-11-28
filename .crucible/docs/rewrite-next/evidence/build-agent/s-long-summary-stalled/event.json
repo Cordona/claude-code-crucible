@@ -2,7 +2,7 @@
   {
     "type": "job.stalled",
     "seq": 101,
-    "at": "2026-11-28T07:41:47Z",
+    "at": "2026-11-28T14:21:19Z",
     "by": "fault-stalled.sh",
     "claude_session_id": "sess-ba",
     "body": {

@@ -128,11 +128,6 @@ SUB="$REPO:$(shasum -a 256 "$S/list.json" | cut -d ' ' -f 1)"
 pick "$F" "$SUB" "$S/card.md" "$S/q.json" "$(jq -r '[.[] | select(.signing.format == "ssh")][0].label' "$S/list.json")"
 sh $GI/main/identity-set.sh --effort "$F" --repo "$S/repo" --list "$S/list.json" >/dev/null
 check "the effort's identity is set through git-identity's real scripts" is "$(sh $GI/main/identity-get.sh --effort "$F" --repo "$S/repo" | jq -r .signing.format)" ssh
-# A stand-in neighbour that answers the busy scan, in this scratch skills
-# folder only: busy for a name listed in its file, failing for "broken".
-mkdir -p "$K/busy-standin/scripts/internal"
-printf '#!/bin/sh\n[ "$4" != broken-check ] || exit 1\n! grep -qx -- "$4" "%s/busy-names" 2>/dev/null || echo "busy standing in for $4"\n' "$S" >"$K/busy-standin/scripts/internal/busy.sh"
-: >"$S/busy-names"
 HEAD0=$(git -C "$S/repo" rev-parse HEAD)
 
 echo
@@ -434,20 +429,20 @@ check "secrets, with no commits of its own, is held by the checkout" is "$(echo 
 
 echo
 echo "=== worktree-trees.sh"
-run sh $GW/internal/worktree-trees.sh --effort "$F"
+run sh $GW/main/worktree-trees.sh --effort "$F"
 check "every live tree, oldest cut first, on one line" is "$rc:$(echo "$out" | wc -l | tr -d ' '):$(echo "$out" | jq -c '[.[].name]')" '0:1:["one","snap","byref","child","joined","secrets"]'
 check "  ... each with name, repo, path, branch, from, cut_base, base and seq" is "$(echo "$out" | jq -c '.[0] | [keys, .repo == "'"$REPO"'", .path == "'"$F/worktrees/one"'", .cut_base == .base]')" '[["base","branch","cut_base","from","name","path","repo","seq"],true,true,true]'
-run sh $GW/internal/worktree-trees.sh --effort "$F" --name joined
+run sh $GW/main/worktree-trees.sh --effort "$F" --name joined
 check "--name joined: that tree only, from both trees" is "$rc:$(echo "$out" | jq -c '[.[] | [.name, .from]]')" '0:[["joined","worktree:one worktree:snap"]]'
-run sh $GW/internal/worktree-trees.sh --effort "$F" --name nosuch
+run sh $GW/main/worktree-trees.sh --effort "$F" --name nosuch
 check "--name of no live tree: an empty list" is "$rc:$out" '0:[]'
-run sh $GW/internal/worktree-trees.sh --effort "$F" --name Bad_Name
+run sh $GW/main/worktree-trees.sh --effort "$F" --name Bad_Name
 check "--name not lowercase words: exit 2" is "$rc" 2
-run sh $GW/internal/worktree-trees.sh --effort "$S/repo"
+run sh $GW/main/worktree-trees.sh --effort "$S/repo"
 check "--effort no effort folder: exit 2" is "$rc:$(has "$err" 'is not an effort folder' && echo y)" "2:y"
-run sh $GW/internal/worktree-trees.sh --effort relative
+run sh $GW/main/worktree-trees.sh --effort relative
 check "--effort not absolute: exit 2" is "$rc" 2
-run sh $GW/internal/worktree-trees.sh --effort
+run sh $GW/main/worktree-trees.sh --effort
 check "--effort with no value: exit 2" is "$rc" 2
 
 echo
@@ -542,7 +537,7 @@ run sh $GW/internal/worktree-kept.sh --effort "$F" --name byref --next discarded
 check "--next discarded: /1 of its own kind" is "$rc:$(echo "$out" | jq -r .next)" "0:refs/crucible/discarded/$FN/byref/1"
 run sh $GW/internal/worktree-kept.sh --effort "$F" --name one
 check "a tree with none: an empty list, no next" is "$rc:$out" '0:{"kept":[]}'
-run sh $GW/internal/worktree-trees.sh --effort "$F" --name child
+run sh $GW/main/worktree-trees.sh --effort "$F" --name child
 check "worktree-trees.sh after a move: base the move's to, cut_base the cut's" is "$(echo "$out" | jq -c '.[0] | [.base == "'"$(last_event "$F" worktree.moved | jq -r .body.to)"'", .cut_base == "'"$ONE1"'"]')" '[true,true]'
 run sh $GW/internal/worktree-kept.sh --effort "$F" --name byref --next stashed
 check "--next neither moved nor discarded: exit 2" is "$rc:$(has "$err" 'neither moved nor discarded' && echo y)" "2:y"
@@ -659,44 +654,6 @@ E=$(last_event "$F" worktree.discarded)
 check "a failing signer: the discard keeps the changes, stderr says unsigned" is "$rc:$(has "$err" 'unsigned:' && echo y):$(git -C "$S/repo" show "$(echo "$E" | jq -r .body.kept):w.txt")" "0:y:w"
 check "  ... worktree.discarded read back carries signed: false" is "$(echo "$E" | jq -c '[.body.name, .body.signed]')" '["unsigned",false]'
 
-echo
-echo "=== the busy scan: a stand-in neighbour's busy.sh"
-echo joined >"$S/busy-names"
-for s in worktree-drop.sh worktree-discard.sh worktree-move.sh; do
-	printf 'x\n' >"$F/worktrees/joined/busy.txt"
-	case $s in worktree-move.sh) run sh "$GW"/*/"$s" --effort "$F" --name joined --to main ;; *) run sh "$GW"/*/"$s" --effort "$F" --name joined ;; esac
-	check "$s refuses a busy tree: exit 2, naming the neighbour's line" is "$rc:$(has "$err" 'tree joined is busy: busy-standin: joined: busy standing in for joined' && echo y)" "2:y"
-	rm -f "$F/worktrees/joined/busy.txt"
-done
-run sh $GW/main/worktree-catch-up.sh --effort "$F" --name joined --with main
-check "worktree-catch-up.sh refuses a busy tree: exit 2" is "$rc:$(has "$err" 'busy' && echo y)" "2:y"
-echo "--- worktree-busy.sh"
-echo joined >"$S/busy-names"
-run sh $GW/internal/worktree-busy.sh --effort "$F" --name joined --name one
-check "exit 5, the busy tree's line named with its component and tree" is "$rc:$(echo "$out" | jq -c .busy)" '5:["busy-standin: joined: busy standing in for joined"]'
-run sh $GW/internal/worktree-busy.sh --effort "$F" --name broken-check
-check "a check that fails counts as busy" is "$rc:$(echo "$out" | jq -c .busy)" '5:["busy-standin: broken-check: busy.sh failed"]'
-: >"$S/busy-names"
-run sh $GW/internal/worktree-busy.sh --effort "$F" --name joined
-check "nothing busy: exit 0, an empty list" is "$rc:$out" '0:{"busy":[]}'
-run sh $GW/internal/worktree-busy.sh --effort "$F"
-check "no --name: exit 2" is "$rc" 2
-run sh $GW/internal/worktree-busy.sh --effort "$F" --name Bad
-check "a bad name: exit 2" is "$rc" 2
-run sh $GW/internal/worktree-busy.sh --effort "$S/repo" --name joined
-check "no effort folder: exit 2" is "$rc" 2
-run sh $GW/internal/worktree-busy.sh --effort "$F" --name
-check "--name with no value: exit 2" is "$rc" 2
-echo joined >"$S/busy-names"
-: >"$S/busy-names"
-run sh $GW/main/worktree-cut.sh --effort "$F" --repo "$S/repo" --name broken-check --from checkout
-run sh $GW/main/worktree-drop.sh --effort "$F" --name broken-check
-check "a busy.sh that fails counts as busy: exit 2" is "$rc:$(has "$err" 'busy-standin: broken-check: busy.sh failed' && echo y)" "2:y"
-rm -rf "$K/busy-standin"
-run sh $GW/internal/worktree-busy.sh --effort "$F" --name broken-check
-check "worktree-busy.sh with no neighbour answering: nothing busy" is "$rc:$out" '0:{"busy":[]}'
-run sh $GW/main/worktree-drop.sh --effort "$F" --name broken-check
-check "with no neighbour answering, a clean tree with nothing unlanded drops with no gate" is "$rc:$(last_event "$F" worktree.dropped | jq -c .body)" '0:{"name":"broken-check"}'
 
 echo
 echo "=== worktree-drop.sh"
@@ -834,10 +791,10 @@ hold_lock "$F"
 run sh $GW/main/worktree-drop.sh --effort "$F" --name lock-drop
 rm -rf "$F/events/.lock"
 check "worktree-drop.sh with its yes: exit 6, no worktree.dropped, the folder, registration and branch already gone" is "$rc:$(has "$err" 'the events lock stayed held' && echo y):$(count_type "$F" worktree.dropped):$([ -e "$F/worktrees/lock-drop" ] && echo folder):$(git -C "$S/repo" worktree list --porcelain | grep -c '/lock-drop$'):$(git -C "$S/repo" branch --list "crucible/$FN/lock-drop")" "6:y:$N0::0:"
-check "  ... worktree-trees.sh still lists it" is "$(sh $GW/internal/worktree-trees.sh --effort "$F" --name lock-drop | jq -r '.[].name')" lock-drop
+check "  ... worktree-trees.sh still lists it" is "$(sh $GW/main/worktree-trees.sh --effort "$F" --name lock-drop | jq -r '.[].name')" lock-drop
 run sh $GW/main/worktree-drop.sh --effort "$F" --name lock-drop
 check "the rerun, the lock free: exit 0, exactly one worktree.dropped for lock-drop, carrying the yes the first attempt read" is "$rc:$(sh $EV/internal/events-read.sh --effort "$F" --type worktree.dropped | jq -c '[.[] | select(.body.name == "lock-drop") | [.by, .body.answer == '"$DROP_YES"']]'):$(count_type "$F" worktree.dropped)" "0:[[\"worktree-drop.sh\",true]]:$((N0 + 1))"
-check "  ... worktree-trees.sh no longer lists it" is "$(sh $GW/internal/worktree-trees.sh --effort "$F" --name lock-drop)" '[]'
+check "  ... worktree-trees.sh no longer lists it" is "$(sh $GW/main/worktree-trees.sh --effort "$F" --name lock-drop)" '[]'
 run sh $GW/main/worktree-drop.sh --effort "$F" --name lock-drop
 check "a second rerun: exit 2, the tree is no longer live, nothing written" is "$rc:$(has "$err" 'no live tree named lock-drop' && echo y):$(count_type "$F" worktree.dropped)" "2:y:$((N0 + 1))"
 echo "--- lock-drop cut again with nothing of its own, its drop under the held lock: the used yes does not carry the rerun"
@@ -939,7 +896,7 @@ check "worktree.discarded with signed not a boolean: refused" is "$rc:$(has "$er
 # Core's guard on the writer is what stops main making one.
 forge worktree.moved worktree-move.sh '{"name":"never-cut","from":"0123456789abcdef0123456789abcdef01234567","to":"1123456789abcdef0123456789abcdef01234567"}'
 check "a well-formed worktree.moved by worktree-move.sh for a name never cut: accepted, the known limit" is "$rc:$(last_event "$F" worktree.moved | jq -r .body.name)" "0:never-cut"
-check "  ... and worktree-trees.sh still lists no tree of that name" is "$(sh $GW/internal/worktree-trees.sh --effort "$F" --name never-cut)" "[]"
+check "  ... and worktree-trees.sh still lists no tree of that name" is "$(sh $GW/main/worktree-trees.sh --effort "$F" --name never-cut)" "[]"
 
 echo
 echo "=== the scripts' contracts"
@@ -950,17 +907,17 @@ for p in "$GW"/main/*.sh "$GW"/internal/*.sh; do
 	echo "$s" >>"$S/ran"
 	check "$s: --help exits 0, an unknown option exits 2" is "$h:$b" "0:2"
 	case $s in
-		worktree-setup.sh | worktree-busy.sh | worktree-changes.sh | worktree-kept.sh | worktree-trees.sh | worktree-uncommitted.sh)
+		worktree-setup.sh | worktree-changes.sh | worktree-kept.sh | worktree-trees.sh | worktree-uncommitted.sh)
 			check "  ... and its --help is short: at most 25 lines of at most 80 characters" is "$([ "$(wc -l <"$S/help")" -le 25 ] && echo lines):$(awk 'length > 80' "$S/help" | wc -l | tr -d ' ')" "lines:0" ;;
 		*) ;;
 	esac
 done
 echo "--- the scripts that read the events, with core not beside them"
 K2="$S/k2/skills"; mkdir -p "$K2"; ln -s "$(readlink "$K/git-worktree")" "$K2/git-worktree"
-for s in worktree-trees.sh worktree-busy.sh worktree-kept.sh; do
-	run sh "$K2/git-worktree/scripts/internal/$s" --effort "$F" --name one
-	echo "$s" >>"$S/ran"
-	check "$s with core not beside it: exit 2, install first" is "$rc:$(has "$err" "core isn't beside this skill" && echo y)" "2:y"
+for s in main/worktree-trees.sh internal/worktree-kept.sh; do
+	run sh "$K2/git-worktree/scripts/$s" --effort "$F" --name one
+	echo "${s#*/}" >>"$S/ran"
+	check "${s#*/} with core not beside it: exit 2, install first" is "$rc:$(has "$err" "core isn't beside this skill" && echo y)" "2:y"
 done
 check "shellcheck -x -o all is clean" shellcheck -x -o all "$R"/domains/software-development/core/main-thread/git-worktree/scripts/main/*.sh "$R"/domains/software-development/core/main-thread/git-worktree/scripts/internal/*.sh "$R"/domains/software-development/core/main-thread/git-worktree/scripts/lib/*.sh
 

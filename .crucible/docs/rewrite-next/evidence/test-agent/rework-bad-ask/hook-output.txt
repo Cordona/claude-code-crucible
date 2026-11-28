@@ -1,3 +1,2 @@
-{"systemMessage":"crucible: the report check of job 71 (test-plan-update-71) can't run: report-validation.sh: tester-facts.sh failed: tester-facts.sh: the job's challenges C-9 ask nothing a rework can apply: add, change, remove or prove; the job ends, nothing handed in"}
-stderr: submit-agent-work.sh: the report check of job 71 (test-plan-update-71) can't run: report-validation.sh: tester-facts.sh failed: tester-facts.sh: the job's challenges C-9 ask nothing a rework can apply: add, change, remove or prove; the job ends, nothing handed in
+{"decision":"block","reason":"Your report <S>/space/efforts/20261128T130808-9cbc-upload-retries/reports/test-plan-update/71.json was not accepted. Repair each line, then stop again; a second refusal ends this job.\nanswer C-9: applied or cannot\nC-1 is not one of this job's challenges\nC-2 is not one of this job's challenges"}
 exit 0

@@ -1,6 +1,7 @@
 {
   "findings": [
     {
+      "id": "SECURITY-01",
       "severity": "high",
       "realism": "realistic",
       "at": [
