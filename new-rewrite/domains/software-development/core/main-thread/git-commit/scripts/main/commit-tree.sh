@@ -13,8 +13,8 @@ usage: sh commit-tree.sh --worktree DIR --message-file FILE --effort FOLDER
 
 Commits every change in an effort's worktree (untracked too, not ignored) on
 its branch as the effort's identity: signed, or unsigned when signing fails
-or takes over 10 s, or with --unsigned. Also finishes a resolved merge
-(worktree-catch-up.sh's "conflict"), even with no change.
+or takes over 10 s, or with --unsigned. Also finishes a merge under
+way whose conflicts are resolved, even with no change.
 
 Options:
   --worktree DIR       a linked worktree's top folder, absolute, on a branch
@@ -22,7 +22,7 @@ Options:
   --message-file FILE  the message (commit-message.sh), absolute; an Effort
                        trailer is added when missing, refused when another's
   --effort FOLDER      the effort's folder, absolute
-  --unsigned           no signing attempt: a working commit, never landed
+  --unsigned           no signing attempt
 Requires:  the effort's identity set; no pick, revert or rebase under way;
            no conflict markers left in a merge
 Writes:    the commit on the tree's branch; never git config, no git hooks

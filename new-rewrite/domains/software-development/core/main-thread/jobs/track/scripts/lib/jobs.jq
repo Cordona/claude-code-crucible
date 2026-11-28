@@ -1,4 +1,5 @@
-# A job's state, read from an effort's events, a jq module: load it with
+# A job's state, read from an effort's events, a jq module. jobs-track owns
+# job state; this lib and job-of.sh are the way to read it. Load it with
 # jq -L <this folder> and include "jobs", or from an event rule as
 # include "jobs-track/scripts/lib/jobs". A def reads the events, in seq
 # order, as its input, unless it says otherwise. A job starts at its job.defined
@@ -11,10 +12,10 @@
 def jobs_assigned($job): [.[] | select(.type == "job.assigned" and .body.job == $job)] | first;
 
 # A job defined by jobs-define, as the agent side reads a job: {kind, tree,
-# report, known_failures, iteration, setup, base?, head?, refs, lens}, tree
+# report, known_failures, iteration, setup, base?, head?, refs}, tree
 # its worktree.cut's path once it has one, report under reports/KIND/, refs
 # the job's input refs by name, as defined: what each ref means is the
-# agent's to read; lens the first standard, a reviewer's finding IDs' start.
+# agent's to read.
 def jobs_view($d):
 	. as $all | $d.body as $b
 	| ((jobs_assigned($d.seq).body.tree) // $b.work.tree.use // null) as $t
@@ -23,8 +24,7 @@ def jobs_view($d):
 	   report: "reports/\($b.kind)/\($d.seq).json",
 	   known_failures: ($b.work.known_failures // []), iteration: $b.work.loop.iteration, setup: $b.plugins}
 	+ (if $b.work.range then {base: $b.work.range.base, head: $b.work.range.head} else {} end)
-	+ {refs: ($b.input_refs // {})}
-	+ {lens: $b.plugins.standards[0]};
+	+ {refs: ($b.input_refs // {})};
 
 # A job's start: its job.defined as the view above, or, for a kind not yet
 # defined through jobs-define, its job.dispatched as written, its plan also
@@ -85,6 +85,9 @@ def jobs_stamp_problems($b):
 
 # Input a string: one line of text, as a fault or a note.
 def jobs_one_line: type == "string" and test("\\S") and (test("[\\r\\n]") | not);
+
+# Input a string: one lowercase word, or words joined by dashes, as a step.
+def jobs_word: type == "string" and test("^[a-z][a-z0-9]*(-[a-z0-9]+)*$");
 
 # The seqs of the jobs agent $agent is working on: assigned, not finished.
 def jobs_open_of($agent):

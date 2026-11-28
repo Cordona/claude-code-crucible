@@ -21,7 +21,7 @@ Options:
   --from BASE      checkout (HEAD), snapshot (uncommitted work or HEAD), ref:REF
                    (a local commit), worktree:NAME (tip of this effort's live
                    tree in this repo); repeatable as worktree:NAME, tips merged
-Requires:  snapshot, 2+ worktree:NAME: the effort's identity (git-identity);
+Requires:  snapshot, 2+ worktree:NAME: the effort's identity;
            snapshot: HEAD exists; not sparse; no merge/rebase/cherry-pick/revert
 Writes:    the tree, branch crucible/<FOLDER's name>/NAME, event worktree.cut
            {name, repo, path, branch, base, from, signed?}; signed only for a
@@ -62,7 +62,7 @@ gw_set_repo "${repo_in}"
 [ -n "${froms}" ] || gw_refuse '--from needs a value: checkout, snapshot, worktree:NAME or ref:REF'
 gw_make_work
 
-live=$(sh "${gw_scripts}/internal/worktree-trees.sh" --effort "${gw_effort_given}" --name "${name}") || exit $?
+live=$(sh "${gw_scripts}/main/worktree-trees.sh" --effort "${gw_effort_given}" --name "${name}") || exit $?
 [ "${live}" = '[]' ] \
 	|| gw_refuse "the effort already has a live tree named ${name}; choose another name"
 path="${gw_effort}/worktrees/${name}"

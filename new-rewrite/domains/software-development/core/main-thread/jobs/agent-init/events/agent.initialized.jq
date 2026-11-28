@@ -1,5 +1,5 @@
 # agent.initialized: a job agent started with its plugins, written by
-# jobs-assign's job-assigned.sh when the agent starts: {agent, base, type,
+# job-assigned.sh when the agent starts: {agent, base, type,
 # plugins}, agent its id, base the base agent, type its agent file's name
 # (the base and its plugin set), plugins the skills that file loads. An
 # agent starts once; a resumed agent writes no second one.

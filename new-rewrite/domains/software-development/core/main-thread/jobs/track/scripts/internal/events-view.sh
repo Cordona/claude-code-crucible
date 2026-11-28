@@ -58,7 +58,9 @@ case ${self} in /*) ;; *) self="$(pwd)/${self}" ;; esac
 skills=${self%/*/*/*/*}
 reader="${skills}/crucible-events/scripts/internal/events-read.sh"
 [ -f "${reader}" ] || refuse "crucible-events isn't beside this skill (expected ${reader}); install first"
-report_hash="$(dirname -- "$0")/report-hash.sh"
+sha256_lib="${skills}/crucible-events/scripts/lib/sha256.sh"
+[ -f "${sha256_lib}" ] || refuse "crucible-events isn't beside this skill (expected ${sha256_lib}); install first"
+. "${sha256_lib}"
 lib="$(dirname -- "$0")/../lib"
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/events-view.XXXXXX") || refuse 'mktemp could not make a work folder'
@@ -81,7 +83,8 @@ while IFS= read -r path; do
 		|| { printf '%s: an event pins %s, not a reports/<kind>/<seq>.json; a human must look\n' "${prog}" "${path}" >&2; exit 5; }
 	file="${effort}/${path}"
 	if [ -f "${file}" ] && [ ! -L "${file}" ] && [ -r "${file}" ]; then
-		sum=$(sh "${report_hash}" --report "${file}") || refuse "report-hash.sh could not hash ${file}"
+		sum=$(sh_sha256 "${file}")
+		printf '%s\n' "${sum}" | grep -Eqx '[0-9a-f]{64}' || refuse "could not hash ${file}"
 		jq --arg p "${path}" --arg s "${sum}" --rawfile t "${file}" '. + {($p): {sha256: $s, text: $t}}' "${work}/reports" >"${work}/next"
 	else
 		jq --arg p "${path}" '. + {($p): {sha256: "", text: ""}}' "${work}/reports" >"${work}/next"

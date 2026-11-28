@@ -18,7 +18,7 @@ Options:
   --effort FOLDER  the effort's folder, absolute
   --name NAME      a live tree of the effort
 Requires:  the effort open, with an identity for the tree's repository; the
-           tree changed, idle, with no merge, pick, revert or rebase
+           tree changed, with no merge, pick, revert or rebase
 Writes:    refs/crucible/discarded/<effort folder name>/NAME/<n>; the tree
            reset to HEAD, untracked files removed; worktree.discarded
            {name, kept, signed}
@@ -53,7 +53,6 @@ gw_check_name "${name}"
 gw_make_work
 gw_load_tree "${name}"
 gw_require_present
-gw_require_idle "${name}"
 tree=${gw_tree_path}
 going=$(gw_under_way "${tree}")
 [ -z "${going}" ] || gw_refuse "tree ${name} has ${going} under way; finish or abort it first"

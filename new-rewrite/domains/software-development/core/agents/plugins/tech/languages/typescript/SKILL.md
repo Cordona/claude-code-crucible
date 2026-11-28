@@ -10,12 +10,12 @@ metadata:
 
 ## Scope
 
-- **In:** TypeScript on Node or in the browser, in a project with a `package.json` and a `tsconfig.json`: backends, libraries, CLIs, and the code of a React or Next.js app that no framework rule covers.
+- **In:** TypeScript on Node or in the browser, in a project with a `package.json` and a `tsconfig.json`: backends, libraries, CLIs, and the code of an app that no framework plugin covers.
 - **In:** `.js` files inside such a project.
 - **In:** code on a web framework with no plugin of its own, such as Express.
 - **Out:** TypeScript driven only from another file, such as a Dockerfile `RUN npm run build` line or a CI step.
 - **Out:** a pure-JavaScript project, with no `tsconfig.json`.
-- **Out:** React's and Next.js's own rules.
+- **Out:** what a framework plugin loaded with this one covers.
 - **Out:** Deno and Bun runtime specifics. Bun used only as the package manager is covered by Toolchain.
 
 ## Toolchain

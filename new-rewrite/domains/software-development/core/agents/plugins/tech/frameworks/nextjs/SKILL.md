@@ -15,7 +15,7 @@ metadata:
 
 ## Toolchain
 
-Settle it after TypeScript's toolchain, before writing a line. Take each fact from the first source below that sets it:
+Settle it after the language's toolchain, before writing a line. Take each fact from the first source below that sets it:
 
 1. The `next` version in `package.json`, else in the lockfile.
 2. What the project's own docs on its Next.js code say, where your prompt names them.

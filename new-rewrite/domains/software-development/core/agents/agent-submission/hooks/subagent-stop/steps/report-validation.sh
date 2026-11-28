@@ -10,7 +10,8 @@ usage: sh report-validation.sh --effort FOLDER --job FILE
 
 Run by submit-agent-work.sh; not for main to call.
 Checks the job's report by the rules, problems def and facts script that
-the agent's submissions/<kind>.json names.
+the agent's submissions/<kind>.json names. A facts script is given the
+effort's events, each pinned file beside its event, as --events FILE.
 
 Options:
   --effort FOLDER  the effort's folder, absolute
@@ -70,7 +71,11 @@ if [ -n "${facts}" ]; then
 	printf '%s\n' "${facts}" | grep -Eqx '[a-z][a-z0-9-]*/scripts/internal/[a-z][a-z0-9-]*\.sh' \
 		|| refuse "${agent_type}/submissions/${kind}.json names facts ${facts}, not <component>/scripts/internal/<script>.sh"
 	[ -f "${skills}/${facts}" ] || refuse "${agent_type}/submissions/${kind}.json names the facts script ${facts}, which isn't installed"
-	sh "${skills}/${facts}" --effort "${effort}" --job "${job}" >"${work}/facts" 2>"${work}/said" \
+	view="${skills}/jobs-track/scripts/internal/events-view.sh"
+	[ -f "${view}" ] || refuse "jobs-track isn't beside this skill (expected ${view}); install first"
+	sh "${view}" --effort "${effort}" >"${work}/events" 2>"${work}/said" \
+		|| { printf '%s: the events view failed: %s\n' "${prog}" "$(head -n 1 "${work}/said" || true)" >&2; exit 4; }
+	sh "${skills}/${facts}" --effort "${effort}" --job "${job}" --events "${work}/events" >"${work}/facts" 2>"${work}/said" \
 		|| { printf '%s: %s failed: %s\n' "${prog}" "${facts##*/}" "$(head -n 1 "${work}/said" || true)" >&2; exit 4; }
 	set -- "$@" --facts "${work}/facts"
 fi

@@ -11,7 +11,7 @@ usage() {
 usage: sh commits-merge.sh --repo DIR --commit COMMIT [--commit COMMIT]...
                            --message-file FILE --effort FOLDER
 
-Run by the git-worktree and git-mount scripts; not for main to call.
+Run by the domain's scripts; not for main to call.
 Merges commits of one repository into one merge commit made as the effort's
 identity, parents in the given order, after dropping repeats and ancestors.
 
@@ -22,7 +22,7 @@ Options:
   --message-file FILE  the message, absolute, used as is; its Effort trailer
                        must name this effort, and is added when absent
   --effort FOLDER      the effort's folder, absolute
-Requires:  an identity for the repository set through git-identity
+Requires:  the effort's identity for the repository set
 Writes:    git objects only; no ref, index, worktree or git config change
 Stdout:    one JSON line {commit, new, signed}; new false: a given commit
            holds the others and is returned; signed: it carries a signature

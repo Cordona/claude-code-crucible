@@ -17,7 +17,7 @@ metadata:
 
 ## Toolchain
 
-Settle it after Kotlin's toolchain, before writing a line. Take each fact from the first source below that sets it:
+Settle it after the language's toolchain, before writing a line. Take each fact from the first source below that sets it:
 
 1. The Spring Boot version in the build: the `org.springframework.boot` Gradle plugin, Maven's `spring-boot-starter-parent` or the `spring-boot-dependencies` BOM, or the version catalog.
 2. What the project's own docs on its Spring code say, where your prompt names them.

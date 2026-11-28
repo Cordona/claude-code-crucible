@@ -11,7 +11,8 @@ usage: sh report-stamp.sh --effort FOLDER --job FILE
 Run by submit-agent-work.sh and recover-submission.sh, under the stop
 hook's lock; not for main to call. When the job's submissions/<kind>.json
 names stamps {rules, def, facts?}, runs that jq def on {report, job, facts}
-(facts from the stamps' own facts script, when it names one; {} otherwise)
+(facts from the stamps' own facts script, given the effort's events as
+--events FILE, when it names one; {} otherwise)
 and writes what it prints back as the report. A def that stops with an
 error, rather than guess, is a fault for the human, its message passed on.
 A submissions file with no stamps leaves the report as it is.
@@ -75,7 +76,11 @@ facts=$(jq -r '.stamps.facts // empty' "${submission}")
 printf '{}\n' >"${work}/facts"
 if [ -n "${facts}" ]; then
 	[ -f "${skills}/${facts}" ] || refuse "${agent_type}/submissions/${kind}.json names the facts script ${facts}, which isn't installed"
-	sh "${skills}/${facts}" --effort "${effort}" --job "${job}" >"${work}/facts" 2>"${work}/said" \
+	view="${skills}/jobs-track/scripts/internal/events-view.sh"
+	[ -f "${view}" ] || refuse "jobs-track isn't beside this skill (expected ${view}); install first"
+	sh "${view}" --effort "${effort}" >"${work}/events" 2>"${work}/said" \
+		|| { printf '%s: the events view failed: %s\n' "${prog}" "$(head -n 1 "${work}/said" || true)" >&2; exit 4; }
+	sh "${skills}/${facts}" --effort "${effort}" --job "${job}" --events "${work}/events" >"${work}/facts" 2>"${work}/said" \
 		|| { printf '%s: %s failed: %s\n' "${prog}" "${facts##*/}" "$(head -n 1 "${work}/said" || true)" >&2; exit 4; }
 fi
 jq -n -L "${skills}" --slurpfile report "${report}" --slurpfile job "${job}" --slurpfile facts "${work}/facts" \

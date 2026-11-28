@@ -17,7 +17,7 @@ in, e.g. after worktree-chain.sh shows an ancestor moved.
 Options:
   --effort FOLDER  the effort's folder, absolute
   --name NAME      a live tree of the effort
-Requires:  open effort, an identity (git-identity) for the repository; NAME
+Requires:  open effort, the effort's identity for the repository; NAME
            clean, no git operation under way, nothing working in it
 Writes:    if any moved, NAME's branch and folder and one worktree.synced event
 Stdout:    {"result":"in_sync"} if none moved; else {event (its path), result,

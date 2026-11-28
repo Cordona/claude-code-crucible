@@ -7,14 +7,14 @@ umask 077
 
 usage() {
 	cat <<'USAGE'
-usage: sh reviewer-facts.sh --effort FOLDER --job FILE
+usage: sh reviewer-facts.sh --effort FOLDER --job FILE --events FILE
 
-Run by agent-submission's check step, as the reviewer's
-submissions/<kind>.json names it; not for main to call.
+Run by the domain's scripts; not for main to call.
 
 Options:
   --effort FOLDER  the effort's folder, absolute
   --job FILE       the job, as job-of.sh prints it
+  --events FILE    the effort's events, each pinned file beside its event
 Writes:    nothing
 Stdout:    one JSON object {cover, added, removed, files, plan, threads, judge}:
              cover    the job's cover, or the files base..head changes
@@ -41,13 +41,13 @@ refuse() {
 	exit 2
 }
 
-effort='' job=''
+effort='' job='' events=''
 while [ $# -gt 0 ]; do
 	case $1 in
 		-h | --help) usage; exit 0 ;;
-		--effort | --job)
+		--effort | --job | --events)
 			[ $# -ge 2 ] && [ -n "$2" ] || refuse "$1 needs a value"
-			case $1 in --effort) effort=$2 ;; --job) job=$2 ;; *) ;; esac
+			case $1 in --effort) effort=$2 ;; --job) job=$2 ;; --events) events=$2 ;; *) ;; esac
 			shift 2 ;;
 		*) refuse "unknown argument $1; try --help" ;;
 	esac
@@ -57,19 +57,20 @@ command -v git >/dev/null 2>&1 || refuse 'git not found'
 case ${effort} in /*) ;; *) refuse '--effort must be an absolute folder' ;; esac
 [ -d "${effort}/events" ] || refuse "${effort} is not an effort folder"
 [ -n "${job}" ] && [ -f "${job}" ] || refuse '--job must be a file holding job-of.sh output'
+[ -n "${events}" ] && [ -f "${events}" ] || refuse '--events must be a file holding the effort'"'"'s events'
 
 self=$0
 case ${self} in /*) ;; *) self="$(pwd)/${self}" ;; esac
 skills=${self%/*/*/*/*}
-view="${skills}/jobs-track/scripts/internal/events-view.sh"
-[ -f "${view}" ] || refuse "jobs-track isn't beside this skill (expected ${view}); install first"
+job_of="${skills}/jobs-track/scripts/internal/job-of.sh"
+[ -f "${job_of}" ] || refuse "jobs-track isn't beside this skill (expected ${job_of}); install first"
 tree=$(jq -r '.tree // empty' "${job}")
 case ${tree} in /*) ;; *) refuse '--job names no absolute tree' ;; esac
 [ -d "${tree}" ] || refuse "the job's tree ${tree} is not a folder"
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/reviewer-facts.XXXXXX") || refuse 'mktemp could not make a work folder'
 trap 'rm -rf -- "${work}"' EXIT
-sh "${view}" --effort "${effort}" >"${work}/events" || refuse 'events-view.sh refused the effort; a human must look'
+cp -- "${events}" "${work}/events" || refuse "could not read ${events}"
 
 # The earlier findings a re-review judges: each with its fixer's status.
 bad=$(jq -r '[.earlier // [] | .[] | select((.status | IN("done", "partly", "declined")) | not) | .id] | join(", ")' "${job}")
@@ -107,8 +108,19 @@ jq --slurpfile job "${job}" '$job[0].refs.plan as $p | if $p == null then null
 
 # The threads of the review the job names, from its pinned fetch; their text
 # is untrusted and never read here.
-jq -L "${skills}" --slurpfile job "${job}" 'include "code-reviewer/scripts/lib/review-threads";
-	rt_threads($job[0]) // {threads: [], judge: []}' "${work}/events" >"${work}/threads" \
+# The fetch the job's earlier judgement read: the review ref of the job
+# that handed that judgement in, from job-of.sh.
+earlier_review=null
+earlier=$(jq -r '.refs.earlier // empty' "${job}")
+if [ -n "${earlier}" ]; then
+	earlier_job=$(jq -r --argjson s "${earlier}" 'first(.[] | select(.seq == $s)) | .body.job // empty' "${work}/events")
+	[ -n "${earlier_job}" ] || refuse "the job's earlier ref ${earlier} names no handed-in judgement"
+	sh "${job_of}" --effort "${effort}" --job "${earlier_job}" </dev/null >"${work}/earlier" 2>"${work}/said" \
+		|| refuse "job-of.sh could not read job ${earlier_job}: $(head -n 1 "${work}/said")"
+	earlier_review=$(jq -c '.refs.review // null' "${work}/earlier")
+fi
+jq -L "${skills}" --slurpfile job "${job}" --argjson earlier "${earlier_review}" 'include "code-reviewer/scripts/lib/review-threads";
+	rt_threads($job[0]; $earlier) // {threads: [], judge: []}' "${work}/events" >"${work}/threads" \
 	|| refuse "the job's review ref names no fetched threads"
 
 jq -n --slurpfile cover "${work}/cover" \

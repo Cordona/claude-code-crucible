@@ -17,7 +17,7 @@ Options:
   --effort FOLDER  the effort's folder, absolute
   --name NAME      a live tree of the effort
   --to REF         a commit of the tree's repository: sha, branch, tag
-Requires:  the effort open; the tree on its branch, clean, idle, with no
+Requires:  the effort open; the tree on its branch, clean, with no
            merge, pick, revert or rebase under way
 Writes:    the tree's branch and files; the old tip kept at
            refs/crucible/moved/<effort folder>/NAME/<n> when REF lacks it;
@@ -26,7 +26,7 @@ Stdout:    the event's absolute path, or "in place <sha>"
 Exit:
   0  moved, or already in place
   2  refused, nothing changed; the reason is on stderr
-  4  git or the busy check failed; the branch did not move
+  4  git failed; the branch did not move
   6  the events lock stayed held, nothing changed: rerun
 USAGE
 }
@@ -51,7 +51,6 @@ gw_check_name "${name}"
 gw_make_work
 gw_load_tree "${name}"
 gw_require_present
-gw_require_idle "${name}"
 going=$(gw_under_way "${gw_tree_path}")
 [ -z "${going}" ] || gw_refuse "tree ${name} has ${going} under way; finish or abort it first"
 changed=$(gw_uncommitted "${gw_tree_path}")

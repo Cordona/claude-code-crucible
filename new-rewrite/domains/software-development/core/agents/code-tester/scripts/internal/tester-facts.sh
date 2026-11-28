@@ -7,17 +7,16 @@ umask 077
 
 usage() {
 	cat <<'USAGE'
-usage: sh tester-facts.sh --effort FOLDER --job FILE
+usage: sh tester-facts.sh --effort FOLDER --job FILE --events FILE
 
-Run by agent-submission's report check, as the tester's <kind>-submission.json
-names it; not for main to call.
+Run by the domain's scripts; not for main to call.
 
 Options:
   --effort FOLDER  the effort's folder, absolute
   --job FILE       the job, as jobs-track's job-of.sh prints it
-Reads:     the effort's events and pinned reports, through jobs-track's
-           events-view.sh; each submission's job, through job-of.sh; the
-           commits and the tree, through git
+  --events FILE    the effort's events, each pinned file beside its event
+Reads:     each submission's job, through job-of.sh; the commits and the
+           tree, through git
 Writes:    nothing
 Stdout:    one JSON object {plan, challenges, build_files, changed}: plan
            the pinned report of the job's plan ref, null with none;
@@ -28,8 +27,7 @@ Stdout:    one JSON object {plan, challenges, build_files, changed}: plan
            change in the tree, untracked too
 Exit:
   0  printed
-  2  refused, nothing printed; the reason is on stderr: a job fault, as a
-     challenge that asks for no add, change, remove or prove
+  2  refused, nothing printed; the reason is on stderr: a job fault
 USAGE
 }
 
@@ -39,13 +37,13 @@ refuse() {
 	exit 2
 }
 
-effort='' job=''
+effort='' job='' events=''
 while [ $# -gt 0 ]; do
 	case $1 in
 		-h | --help) usage; exit 0 ;;
-		--effort | --job)
+		--effort | --job | --events)
 			[ $# -ge 2 ] && [ -n "$2" ] || refuse "$1 needs a value"
-			case $1 in --effort) effort=$2 ;; --job) job=$2 ;; *) ;; esac
+			case $1 in --effort) effort=$2 ;; --job) job=$2 ;; --events) events=$2 ;; *) ;; esac
 			shift 2 ;;
 		*) refuse "unknown argument $1; try --help" ;;
 	esac
@@ -55,13 +53,13 @@ command -v git >/dev/null 2>&1 || refuse 'git not found'
 case ${effort} in /*) ;; *) refuse '--effort must be an absolute folder' ;; esac
 [ -d "${effort}/events" ] || refuse "${effort} is not an effort folder"
 [ -n "${job}" ] && [ -f "${job}" ] || refuse '--job must be a file holding job-of.sh output'
+[ -n "${events}" ] && [ -f "${events}" ] || refuse '--events must be a file holding the effort'"'"'s events'
 
 self=$0
 case ${self} in /*) ;; *) self="$(pwd)/${self}" ;; esac
 skills=${self%/*/*/*/*}
-view="${skills}/jobs-track/scripts/internal/events-view.sh"
 job_of="${skills}/jobs-track/scripts/internal/job-of.sh"
-for need in "${view}" "${job_of}"; do
+for need in "${job_of}"; do
 	[ -f "${need}" ] || refuse "jobs-track isn't beside this skill (expected ${need}); install first"
 done
 tree=$(jq -r '.tree // empty' "${job}")
@@ -71,7 +69,7 @@ iteration=$(jq -r '.iteration' "${job}")
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/tester-facts.XXXXXX") || refuse 'mktemp could not make a work folder'
 trap 'rm -rf -- "${work}"' EXIT
-sh "${view}" --effort "${effort}" >"${work}/events" || refuse 'events-view.sh refused the effort; a human must look'
+cp -- "${events}" "${work}/events" || refuse "could not read ${events}"
 
 # The plan the job's plan ref names, and the challenges its challenge ref
 # names: each from its event's pinned report.
@@ -81,9 +79,6 @@ jq --slurpfile job "${job}" '$job[0].refs.plan as $p | if $p == null then null
 jq --slurpfile job "${job}" '$job[0].refs.challenge as $c | if $c == null then []
 	else [.[] | select(.seq == $c) | .report.challenges // []] | first // [] end' "${work}/events" >"${work}/challenges" \
 	|| refuse 'jq could not read the challenges'
-# The challenges a rework answers: each asks to add, change, remove or prove.
-bad=$(jq -r '[.[] | select((.ask | IN("add", "change", "remove", "prove")) | not) | .id] | join(", ")' "${work}/challenges")
-[ -z "${bad}" ] || refuse "the job's challenges ${bad} ask nothing a rework can apply: add, change, remove or prove"
 
 # The build under test: the commits of the submissions on the job's tree in
 # its iteration by build and build-fix jobs, the builder's kinds.

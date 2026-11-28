@@ -20,7 +20,7 @@ Options:
   --note TEXT      why it ends, one line, for the human reading the log
   --other-session  only on the human's word
 Reads:     CLAUDE_CODE_SESSION_ID, this session
-Writes:    one job.ended event; or job.stalled at step event when the report
+Writes:    one job.ended event; or job.stalled at step gone when the report
            is pinned, so the accepted work is kept, one line on stderr saying so
 Stdout:    the event's absolute path
 Exit:
@@ -94,7 +94,7 @@ type=job.ended
 if [ "${state}" = assigned ] && pn_pinned "${report}"; then
 	type=job.stalled
 	printf '%s: job %s'"'"'s report is pinned, so it is recorded stalled, not ended: finish or give up its hand-in with agent-submission'"'"'s scripts/main/recover-submission.sh\n' "${prog}" "${seq}" >&2
-	jq '.stamps + {step: "event", fault: "the agent ended after its report was pinned"}' "${work}/job" >"${work}/body"
+	jq '.stamps + {step: "gone", fault: "the agent ended after its report was pinned"}' "${work}/job" >"${work}/body"
 else
 	jq --arg note "${note}" '.stamps + {reason: "no-stop", note: $note}' "${work}/job" >"${work}/body"
 fi

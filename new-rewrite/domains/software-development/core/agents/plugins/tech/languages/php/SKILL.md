@@ -14,7 +14,7 @@ metadata:
 - **In:** code on a web framework with no plugin of its own, such as Symfony, Slim or Laminas.
 - **In:** legacy PHP, before 8.0: it lacks the features of Strict typing and modern idioms below, and its type juggling needs a harder look.
 - **Out:** PHP driven only from another file, such as a Dockerfile `RUN composer install` line or a CI step.
-- **Out:** Laravel's own rules.
+- **Out:** what a framework plugin loaded with this one covers.
 
 ## Toolchain
 

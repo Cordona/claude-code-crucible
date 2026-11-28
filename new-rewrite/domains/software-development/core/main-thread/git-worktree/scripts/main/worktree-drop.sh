@@ -93,7 +93,6 @@ gw_check_name "${name}"
 gw_make_work
 gw_read_events
 gw_load_tree "${name}"
-gw_require_idle "${name}"
 repo=${gw_tree_repo}
 path=${gw_tree_path}
 cut_seq=$(printf '%s' "${gw_tree}" | jq -r '.seq')

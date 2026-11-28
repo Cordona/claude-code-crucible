@@ -12,14 +12,13 @@ Run by submit-agent-work.sh and recover-submission.sh; not for main to call.
 Commits the job's tree, unsigned, through git-commit's commit-message.sh and
 commit-tree.sh: subject "crucible(<kind>): <the report's summary>", cut at
 a word to fit with "…"; the whole summary as the body; then the trailers
-Effort, Job (seq and name), Iteration, Fix-Round (a fix only) and the job's
-setup. Nothing is committed when the tree didn't change.
+Effort, Job (seq and name), Iteration and Fix-Round (a fix only). Nothing is committed when the tree didn't change.
 
 Options:
   --effort FOLDER  the effort's folder, absolute
   --job FILE       the job, as jobs-track's job-of.sh prints it, assigned
 Requires:  the report pinned; the effort's identity for the tree's
-           repository (git-identity), whose name and email the commit carries
+           repository, whose name and email the commit carries
 Writes:    the commit, on the tree's branch
 Stdout:    one line, the commit's full sha; nothing when the tree didn't change
 Exit:

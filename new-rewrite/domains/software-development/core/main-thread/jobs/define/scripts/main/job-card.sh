@@ -83,4 +83,4 @@ jq -r --slurpfile all "${work}/events" '.jobs | length as $n
 	  "Proposal: \(input_filename)"' "${proposal}" >"${card}.tmp" || refuse "could not write ${card}"
 mv -f -- "${card}.tmp" "${card}" || refuse "could not write ${card}"
 sh "${card_script}" --record jobs --effort "${effort}" --accept 'Approve (Recommended)' --subject "${sha}" "${card}"
-printf '%s: while the human reads the card, write the jobs'"'"' agent files: sh %s --proposal %s\n' "${prog}" "${skills}/jobs-agent-init/scripts/main/agent-files.sh" "${proposal}" >&2
+printf '%s: a fresh agent needs its agent file by the next turn: write the jobs'"'"' agent files from %s while the human reads the card\n' "${prog}" "${proposal}" >&2

@@ -18,9 +18,9 @@ as uncommitted changes. Use it when the human wants to try that work.
 Options:
   --effort FOLDER  the effort's folder, absolute
   --name NAME      a live tree of the effort, all of one repository; repeatable
-Requires:  effort open; trees idle and committed; no mount in place; a full
+Requires:  effort open; trees committed; no mount in place; a full
            checkout with a HEAD, no merge or rebase under way, no change of its
-           own at a path the mount changes; 2+ trees: identity (git-identity)
+           own at a path the mount changes; 2+ trees: the effort's identity
 Writes:    the checkout's files, never its index or refs; an undo record for
            mount-undo.sh; mount.made; mount.undone first if the last mount was
            committed; 2+ trees: an unreferenced merge commit of their tips
@@ -60,12 +60,11 @@ done
 gm_find_self "$0"
 gm_find_core
 gm_check_effort "${effort}"
-live_trees="${gm_skills}/git-worktree/scripts/internal/worktree-trees.sh"
+live_trees="${gm_skills}/git-worktree/scripts/main/worktree-trees.sh"
 facts="${gm_skills}/git-worktree/scripts/main/worktree-facts.sh"
-busy="${gm_skills}/git-worktree/scripts/internal/worktree-busy.sh"
 merge="${gm_skills}/git-commit/scripts/internal/commits-merge.sh"
 message="${gm_skills}/git-commit/scripts/main/commit-message.sh"
-gm_require_files "${live_trees}" "${facts}" "${busy}" "${merge}" "${message}"
+gm_require_files "${live_trees}" "${facts}" "${merge}" "${message}"
 state=$(sh "${gm_core_state}" --effort "${gm_effort_given}") || exit 2
 [ "${state}" = open ] || gm_refuse "the effort is ${state}; a mount is made only while it's open"
 gm_make_work
@@ -106,18 +105,6 @@ read_trees() {
 		printf '%s\t%s\t%s\n' "${tree}" "$(printf '%s' "${fact}" | jq -r '.branch')" "${tip}" >>"${gm_work}/trees"
 	done
 	[ "${problems}" -eq 0 ] || exit 2
-}
-
-require_idle() {
-	set --
-	for tree in ${names}; do set -- "$@" --name "${tree}"; done
-	rc=0
-	said=$(sh "${busy}" --effort "${gm_effort_given}" "$@") || rc=$?
-	case ${rc} in
-		0) ;;
-		5) gm_refuse "busy: $(printf '%s' "${said}" | jq -r '.busy | join("; ")')" ;;
-		*) gm_fail "worktree-busy.sh failed (exit ${rc})" ;;
-	esac
 }
 
 # Forgets a finished mount through mount-undo.sh, or refuses the one in place.
@@ -317,7 +304,6 @@ count_left_alone() {
 
 target='' start='' head='' patch_ok=false kept=no applied=no done=no
 read_trees
-require_idle
 gm_set_repo "${repo}"
 check_no_record
 check_checkout

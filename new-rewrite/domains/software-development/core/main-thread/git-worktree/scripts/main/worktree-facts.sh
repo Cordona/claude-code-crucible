@@ -60,7 +60,7 @@ if [ -z "${effort}" ]; then
 	exit 0
 fi
 
-sh "${gw_scripts}/internal/worktree-trees.sh" --effort "${gw_effort_given}" >"${gw_work}/live" || exit $?
+sh "${gw_scripts}/main/worktree-trees.sh" --effort "${gw_effort_given}" >"${gw_work}/live" || exit $?
 jq -c --arg r "${gw_repo}" '.[] | select(.repo == $r)' "${gw_work}/live" >"${gw_work}/trees"
 : >"${gw_work}/tips"
 while IFS= read -r tree; do

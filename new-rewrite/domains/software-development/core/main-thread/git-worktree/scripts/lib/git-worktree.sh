@@ -130,7 +130,7 @@ gw_read_events() {
 # path, branch, repo, the cut's base, and base, the base its work is read
 # from. Refuses a name that is no live tree of the effort.
 gw_load_tree() {
-	gw_tree=$(sh "${gw_scripts}/internal/worktree-trees.sh" --effort "${gw_effort_given}" --name "$1") || exit $?
+	gw_tree=$(sh "${gw_scripts}/main/worktree-trees.sh" --effort "${gw_effort_given}" --name "$1") || exit $?
 	gw_tree=$(printf '%s' "${gw_tree}" | jq -c 'first // empty')
 	[ -n "${gw_tree}" ] || gw_refuse "the effort has no live tree named $(gw_printable "$1")"
 	gw_tree_name=$1
@@ -179,16 +179,6 @@ gw_uncommitted() {
 	printf '%s' "${gw_said}" | jq -r '.uncommitted'
 }
 
-# Refuses when worktree-busy.sh finds tree $1 busy, naming its lines.
-gw_require_idle() {
-	gw_busy_rc=0
-	gw_said=$(sh "${gw_scripts}/internal/worktree-busy.sh" --effort "${gw_effort_given}" --name "$1") || gw_busy_rc=$?
-	case ${gw_busy_rc} in
-		0) ;;
-		5) gw_refuse "tree $1 is busy: $(printf '%s' "${gw_said}" | jq -r '.busy | join("; ")')" ;;
-		*) gw_fail "worktree-busy.sh failed (exit ${gw_busy_rc})" ;;
-	esac
-}
 
 # Writes message file gw_work/message for kind $1 and text $2 through
 # git-commit's commit-message.sh, with the trailer "Worktree: <name>" when
@@ -219,7 +209,7 @@ gw_write() {
 # worktree-trees.sh still lists tree gw_tree_name: a tree dropped while this
 # script ran gets no event. Refuses, writing nothing, when it is gone.
 gw_write_live() {
-	gw_still=$(sh "${gw_scripts}/internal/worktree-trees.sh" --effort "${gw_effort_given}" --name "${gw_tree_name}") || exit $?
+	gw_still=$(sh "${gw_scripts}/main/worktree-trees.sh" --effort "${gw_effort_given}" --name "${gw_tree_name}") || exit $?
 	[ "$(printf '%s' "${gw_still}" | jq 'length')" -eq 1 ] \
 		|| gw_refuse "tree ${gw_tree_name} was dropped while ${gw_prog} ran; no $1 was written"
 	gw_write "$1" "$2"

@@ -36,4 +36,4 @@ while [ $# -gt 0 ]; do
 done
 gw_find_core "$0"
 gw_check_effort "${effort}"
-sh "${gw_scripts}/internal/worktree-trees.sh" --effort "${gw_effort_given}" | jq -r '.[] | "worktree \(.name) \(.path)"'
+sh "${gw_scripts}/main/worktree-trees.sh" --effort "${gw_effort_given}" | jq -r '.[] | "worktree \(.name) \(.path)"'

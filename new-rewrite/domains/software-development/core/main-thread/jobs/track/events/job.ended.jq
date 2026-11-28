@@ -1,16 +1,15 @@
 # job.ended: a job that ended without its submission: {job, iteration,
 # fix_round?, agent?, reason, step?, fault?, note?}; the stamps are the
 # job's own, agent once it is assigned. Each reason has its writers:
-#   gave-up  held-stop.sh, after the job's second job.refused;
-#   fault    {step, fault}, the line the human was told: fault-ended.sh,
-#            before the report was accepted (step check or hook); or
-#            recover-submission.sh, giving up on a stalled job;
+#   gave-up  held-stop.sh, after the job's job.refused;
+#   fault    {step, fault}, the step that failed and the line the human
+#            was told: fault-ended.sh, before the report was accepted;
+#            or recover-submission.sh, giving up on a stalled job;
 #   no-stop  the agent is gone and never handed in: end-gone-jobs.sh, at
 #            main's turn end; or end-job.sh, with main's note, which also
 #            ends a job whose agent never started.
 # The tree is kept for the next job.
 include "jobs-track/scripts/lib/jobs";
-def steps: ["check", "stamp", "pin", "commit", "event", "lock", "hook"];
 def writers: {"gave-up": {"held-stop.sh": ["assigned"]},
 	fault: {"fault-ended.sh": ["assigned"], "recover-submission.sh": ["stalled"]},
 	"no-stop": {"end-gone-jobs.sh": ["assigned"], "end-job.sh": ["assigned", "dispatched"]}};
@@ -22,9 +21,7 @@ def writers: {"gave-up": {"held-stop.sh": ["assigned"]},
    elif $by | has($e.by) then empty
    else "job.ended \($b.reason) is written only by \($by | keys | join(" or "))" end),
   (if $b.reason == "fault" then
-	(if any(steps[]; . == $b.step) then empty else "step must be one of \(steps | join(", "))" end),
-	(if $e.by == "fault-ended.sh" and ($b.step != "check" and $b.step != "hook")
-	 then "before its report is accepted, a job faults at check or hook; a later fault stalls it" else empty end),
+	(if $b.step | jobs_word then empty else "step must be the step that failed, one lowercase word" end),
 	(if $b.fault | jobs_one_line then empty else "fault must be the one line the human was told" end)
    elif ($b | has("step")) or ($b | has("fault")) then "step and fault belong to reason fault"
    else empty end),
@@ -35,7 +32,7 @@ def writers: {"gave-up": {"held-stop.sh": ["assigned"]},
    else ($all | jobs_state($b.job)) as $state
 	| (if $by == null or ($by | has($e.by) | not) or any($by[$e.by][]; . == $state) then empty
 	   else "job \($b.job) is \($state); \($e.by) ends only a job that is \($by[$e.by] | join(" or "))" end),
-	  (if $b.reason == "gave-up" and ($all | jobs_refusals($b.job) | length) != 2
-	   then "a job gives up after its second job.refused" else empty end),
+	  (if $b.reason == "gave-up" and ($all | jobs_refusals($b.job) | length) == 0
+	   then "a job gives up only after a job.refused" else empty end),
 	  ($all | jobs_stamp_problems($b))
    end)

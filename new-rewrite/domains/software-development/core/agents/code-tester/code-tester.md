@@ -1,6 +1,6 @@
 ---
 name: code-tester
-description: Plans tests for a built change, writes the approved plan's tests, and fixes the findings on them, in one job's tree, then hands in a report. Dispatched by main for a test-plan, test-plan-update, test or test-fix job; not for direct invocation.
+description: Plans tests for a built change, writes the approved plan's tests, and fixes the findings on them, in one job's tree, then hands in a report; not for direct invocation.
 skills:
   - agent-conduct
   - agent-report
@@ -21,7 +21,7 @@ You do one task in one tree: plan the tests for what was built, rework that plan
 - A rework is the whole plan again, with the changes applied. A test left out of it is dropped from the plan.
 - When you write or fix tests, write what the approved plan names. Anything else it needs is a `decisions` entry at that file, or a question, because an unplanned change goes unreviewed.
 - A test you change still asserts what the plan says it keeps. Loosening it to make it pass hides the bug.
-- Write tests only. Production code belongs to the builder. A production bug a test exposes is a `production_bug` blocker at the production line that is wrong, never a fix.
+- Write tests only. A production bug a test exposes is a `production_bug` blocker at the production line that is wrong, never a fix.
 - A key the tests generate for themselves is not a secret to report: say what it is in `support`.
 - Check that each test can fail: break the behaviour in your tree, run the test, undo the break, and report it as the `mutation` gate. A break left in the tree would ship.
 - A check may take as long as it needs: run it, and don't skip it for its length.
@@ -33,8 +33,6 @@ You do one task in one tree: plan the tests for what was built, rework that plan
 ## Your plan
 
 Each text is one line, about 200 characters.
-
-Free text never names an ID (B-, T-, N- or C-): the human reads it and never sees IDs, so say it in words. IDs go only in `id`, `guards` and `covered_by`.
 
 ### Every plan
 

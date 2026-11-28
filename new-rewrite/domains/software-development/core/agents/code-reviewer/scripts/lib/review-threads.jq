@@ -3,31 +3,23 @@
 # Input: the effort's events as events-view.sh prints them, each fetch with
 # its pinned threads under report; $job the job as job-of.sh prints it.
 
-def rt_fetch($seq): first(.[] | select(.seq == $seq and .type == "remote-review.fetched")) // null;
+def rt_fetch($seq): first(.[] | select(.seq == $seq)) // null;
 
-# The threads the job's earlier judgement read: the fetch its earlier ref's
-# job named (resolve picked the last judgement of the same change before
-# this job), or null at the first.
-def rt_earlier($job):
-	. as $all
-	| ($job.refs.earlier // null) as $s
-	| if $s == null then null
-	  else (first($all[] | select(.seq == $s)) | .body.job) as $j
-		| (first($all[] | select(.seq == $j and .type == "job.defined")) | .body.input_refs.review) as $r
-		| ($all | rt_fetch($r)) | if . == null then null else .report.threads end
-	  end;
+# The threads fetch $seq read, or null for none.
+def rt_read($seq): if $seq == null then null else rt_fetch($seq) | if . == null then null else .report.threads end end;
 
 # A thread's fingerprint: what makes it changed when it moves.
 def rt_mark: {resolved, comments: [.comments[] | {id, updated}]};
 
 # {threads, judge}: threads every thread of the job's fetch, {id, source,
 # role} of the comment that opened it; judge the ids of those a reviewer
-# opened that are new or changed since the earlier fetch, all of them at
-# the first. Null when the job names no review.
-def rt_threads($job):
+# opened that are new or changed since fetch $earlier, the one the job's
+# earlier judgement read, all of them when it is null. Null when the job
+# names no review.
+def rt_threads($job; $earlier):
 	if ($job.refs.review // null) == null then null
 	else (rt_fetch($job.refs.review) | .report.threads // []) as $now
-		| (rt_earlier($job) // []) as $then
+		| (rt_read($earlier) // []) as $then
 		| ($then | map({key: .id, value: rt_mark}) | from_entries) as $seen
 		| {threads: [$now[] | {id} + (.comments[0] | {source, role})],
 		   judge: [$now[] | select(.comments[0].role == "reviewer")

@@ -30,12 +30,10 @@ case ${self} in /*) ;; *) self="$(pwd)/${self}" ;; esac
 skills=${self%/*/*/*/*}
 writer="${skills}/crucible-events/scripts/internal/event-write.sh"
 . "${self%/*/*/*}/scripts/lib/notes.sh"
-. "${skills}/jobs-agent-init/scripts/lib/agent-type.sh"
 
 input=$(cat)
 type=$(printf '%s' "${input}" | jq -r '.agent_type // empty' 2>/dev/null) || exit 0
-# shellcheck disable=SC2310 # at_base is a test, called for its status
-at_base "${type}" "${skills}" >/dev/null || exit 0
+case ${type} in '' | *[!a-z0-9-]*) exit 0 ;; *) ;; esac
 agent=$(printf '%s' "${input}" | jq -r '.agent_id // empty')
 case ${agent} in '' | *[!A-Za-z0-9._-]*) exit 0 ;; *) ;; esac
 # shellcheck disable=SC2310 # nt_set_dir fails for an unsafe id

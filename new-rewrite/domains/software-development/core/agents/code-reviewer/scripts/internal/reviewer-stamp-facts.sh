@@ -7,22 +7,19 @@ umask 077
 
 usage() {
 	cat <<'USAGE'
-usage: sh reviewer-stamp-facts.sh --effort FOLDER --job FILE
+usage: sh reviewer-stamp-facts.sh --effort FOLDER --job FILE --events FILE
 
-Run by agent-submission's stamp step, under the stop hook's lock, as the
-stamps entry of the reviewer's submissions/<kind>.json names it; not for
-main to call.
+Run by the domain's scripts; not for main to call.
 
 Options:
   --effort FOLDER  the effort's folder, absolute
   --job FILE       the job, as jobs-track's job-of.sh prints it
-Reads:     the effort's events and pinned reports, through jobs-track's
-           events-view.sh, each submission's job through job-of.sh
+  --events FILE    the effort's events, each pinned file beside its event
+Reads:     each submission's job, through job-of.sh
 Writes:    nothing
 Stdout:    one JSON object {ids, keys, threads}:
              ids      the finding IDs taken in the job's iteration on its
-                      tree, by the reviewer's review and external-review
-                      jobs; [] for a job with no iteration
+                      tree, by this agent's jobs; [] for a job with no iteration
              keys     the challenge IDs taken in the effort
              threads  [{id, source, role}] of the fetch the job's review
                       ref names, of the comment that opened each; []
@@ -38,13 +35,13 @@ refuse() {
 	exit 2
 }
 
-effort='' job=''
+effort='' job='' events=''
 while [ $# -gt 0 ]; do
 	case $1 in
 		-h | --help) usage; exit 0 ;;
-		--effort | --job)
+		--effort | --job | --events)
 			[ $# -ge 2 ] && [ -n "$2" ] || refuse "$1 needs a value"
-			case $1 in --effort) effort=$2 ;; --job) job=$2 ;; *) ;; esac
+			case $1 in --effort) effort=$2 ;; --job) job=$2 ;; --events) events=$2 ;; *) ;; esac
 			shift 2 ;;
 		*) refuse "unknown argument $1; try --help" ;;
 	esac
@@ -53,22 +50,22 @@ command -v jq >/dev/null 2>&1 || refuse 'jq not found'
 case ${effort} in /*) ;; *) refuse '--effort must be an absolute folder' ;; esac
 [ -d "${effort}/events" ] || refuse "${effort} is not an effort folder"
 [ -n "${job}" ] && [ -f "${job}" ] || refuse '--job must be a file holding job-of.sh output'
+[ -n "${events}" ] && [ -f "${events}" ] || refuse '--events must be a file holding the effort'"'"'s events'
 
 self=$0
 case ${self} in /*) ;; *) self="$(pwd)/${self}" ;; esac
 skills=${self%/*/*/*/*}
-view="${skills}/jobs-track/scripts/internal/events-view.sh"
 job_of="${skills}/jobs-track/scripts/internal/job-of.sh"
-for need in "${view}" "${job_of}"; do
+for need in "${job_of}"; do
 	[ -f "${need}" ] || refuse "jobs-track isn't beside this skill (expected ${need}); install first"
 done
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/reviewer-stamp-facts.XXXXXX") || refuse 'mktemp could not make a work folder'
 trap 'rm -rf -- "${work}"' EXIT
-sh "${view}" --effort "${effort}" >"${work}/events" || refuse 'events-view.sh refused the effort; a human must look'
+cp -- "${events}" "${work}/events" || refuse "could not read ${events}"
 
 # The finding IDs taken in the job's iteration on its tree, from the pinned
-# reports of the reviewer's own review and external-review jobs.
+# reports of this agent's own jobs.
 : >"${work}/ids.txt"
 if jq -e 'has("iteration")' "${job}" >/dev/null; then
 	jq -r '.[] | select((.report | type) == "object")
@@ -77,13 +74,13 @@ if jq -e 'has("iteration")' "${job}" >/dev/null; then
 	while IFS="$(printf '\t')" read -r seq ids; do
 		sh "${job_of}" --effort "${effort}" --job "${seq}" </dev/null >"${work}/one" 2>/dev/null || continue
 		jq -e --slurpfile me "${job}" '.tree == $me[0].tree and .iteration == $me[0].iteration
-			and (.kind == "review" or .kind == "external-review")' "${work}/one" >/dev/null || continue
+			and .agent_type == $me[0].agent_type' "${work}/one" >/dev/null || continue
 		printf '%s\n' "${ids}" | tr ' ' '\n' >>"${work}/ids.txt"
 	done <"${work}/taken"
 fi
 
 jq -L "${skills}" --slurpfile job "${job}" 'include "code-reviewer/scripts/lib/review-threads";
-	rt_threads($job[0]).threads // []' "${work}/events" >"${work}/threads" \
+	rt_threads($job[0]; null).threads // []' "${work}/events" >"${work}/threads" \
 	|| refuse "the job's review ref names no fetched threads"
 
 jq -n --rawfile ids "${work}/ids.txt" --slurpfile events "${work}/events" --slurpfile threads "${work}/threads" '

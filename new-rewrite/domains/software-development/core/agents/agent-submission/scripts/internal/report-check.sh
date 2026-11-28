@@ -95,8 +95,6 @@ self=$0
 case ${self} in /*) ;; *) self="$(pwd)/${self}" ;; esac
 skills=${self%/*/*/*/*}
 [ -f "${skills}/${rules}.jq" ] || refuse "no rules module ${skills}/${rules}.jq; install first"
-uncommitted="${skills}/git-worktree/scripts/internal/worktree-uncommitted.sh"
-[ -f "${uncommitted}" ] || refuse "git-worktree isn't beside this skill (expected ${uncommitted}); install first"
 
 if ! jq -e -s 'length == 1 and (.[0] | type) == "object"' "${report}" >/dev/null 2>&1; then
 	printf 'write your report as one JSON object to %s\n' "${report}"
@@ -119,8 +117,8 @@ inside() {
 # keyed -<path>.
 tree=$(jq -r '.tree // empty' "${job}")
 case ${tree} in /*) ;; *) refuse '--job names no absolute tree' ;; esac
-status=$(sh "${uncommitted}" --dir "${tree}") || refuse "worktree-uncommitted.sh could not read the tree ${tree}"
-changed=$(printf '%s' "${status}" | jq '.uncommitted > 0')
+status=$(git -C "${tree}" status --porcelain --untracked-files=all) || refuse "git could not read the tree ${tree}"
+if [ -n "${status}" ]; then changed=true; else changed=false; fi
 jq -r '[.. | objects | .at | (strings, (arrays | .[] | strings))
 	| capture("^(?<file>-?[^:@-][^:]*)(:[1-9][0-9]*(-[1-9][0-9]*)?)?$").file] | unique[]' \
 	"${work}/pruned" >"${work}/files"

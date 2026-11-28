@@ -10,7 +10,7 @@ usage() {
 	cat <<'USAGE'
 usage: sh commit-snapshots.sh --repo DIR --commit SHA [--commit SHA]...
 
-Run by effort-commits.sh; not for main to call.
+Run by the domain's scripts; not for main to call.
 Tells which of the given commits are snapshots: commits of a checkout's
 uncommitted work, made with the message kind snapshot.
 

@@ -71,7 +71,7 @@ case ${writes} in
 	*)
 		printf '%s: kind %s names no write scope, tree or report; %s'"'"'s %s gets no decision\n' \
 			"${prog}" "${kind}" "${named}" "${tool}" >&2
-		jq -cn --arg m "crucible: kind ${kind} names no write scope (tree or report) in jobs-define/kinds/${kind}.json or ${agent_type}/submissions/${kind}.json, so ${named}'s writes aren't scoped; Claude Code asks instead" \
+		jq -cn --arg m "crucible: kind ${kind} names no write scope (tree or report), so ${named}'s writes aren't scoped; Claude Code asks instead" \
 			'{systemMessage: $m}'
 		exit 0 ;;
 esac

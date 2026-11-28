@@ -17,8 +17,9 @@ def rs_ids($lens; $used; $n):
 	| [range(0; $n) | "\($prefix)-\(($top + . + 1) | rs_two)"];
 
 def rs_lens:
-	if (.job.lens | type) == "string" and (.job.lens | test("^[a-z][a-z0-9]*(-[a-z0-9]+)*$")) then .job.lens
-	else error("job \(.job.job) names no lens, so its findings can't be given IDs; the dispatch must name one") end;
+	(.job.lens // (.job.setup.standards // [])[0]) as $l
+	| if ($l | type) == "string" and ($l | test("^[a-z][a-z0-9]*(-[a-z0-9]+)*$")) then $l
+	  else error("job \(.job.job) names no lens, so its findings can't be given IDs") end;
 
 def rs_findings($used):
 	(if (.report.findings | type) == "array" and (.report.findings | length) > 0 then rs_lens else "" end) as $lens

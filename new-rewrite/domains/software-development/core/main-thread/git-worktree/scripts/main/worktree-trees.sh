@@ -9,8 +9,6 @@ usage() {
 	cat <<'USAGE'
 usage: sh worktree-trees.sh --effort FOLDER [--name NAME]
 
-Run by the git-worktree scripts, mount-apply.sh and push-tree.sh; not for main
-to call.
 Prints the effort's live trees (cut, not dropped), oldest cut first. Use it to
 find a tree's path, branch, repo or base before acting on it.
 

@@ -2,7 +2,7 @@
 # commit, answer}: the tree, the remote's name, the commit pushed, and the
 # seq of the human's recorded yes, used once. Whether it is a yes is
 # push-tree.sh's question to the gate's reader, and whether name is a live
-# tree its question to git-worktree's worktree-trees.sh; this rule never
+# tree its own check; this rule never
 # reads the gate's events or replays the trees. Any effort state is fine, so
 # a closed effort's tree can still go public.
 .event as $e | $e.body as $b | .prior as $all

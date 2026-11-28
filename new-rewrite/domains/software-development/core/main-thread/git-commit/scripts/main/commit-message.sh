@@ -14,8 +14,7 @@ Options:
   --input FILE  {kind, text | summary, trailers?}: kind lowercase words
                 joined by dashes; text one line, the subject
                 "crucible(<kind>): <text>" at most 72 characters; or summary
-                one line of any length (an agent's working commit
-                takes its job's kind and its report's summary); trailers
+                one line of any length; trailers
                 maps lowercase-dash keys to one-line strings or whole
                 numbers; an effort key must be the --effort folder's name,
                 and is added last when left out

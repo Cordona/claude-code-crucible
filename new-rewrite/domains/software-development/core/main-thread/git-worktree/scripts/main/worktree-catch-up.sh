@@ -21,10 +21,10 @@ Options:
   --with REF       a commit git resolves in the tree (sha, branch, tag);
                    result in_sync (already held), merged (fast-forward to a
                    sync commit made as the effort, or to REF), or conflict
-                   (merge left: resolve, then git-commit's commit-tree.sh)
+                   (merge left in the tree: resolve and commit it, or --abort)
   --abort          cancel that merge; result aborted, the tree clean at tip
 Requires:  open effort; nothing working in the tree; --with: clean, no
-           op under way, REF fetched, an identity (git-identity) to merge
+           op under way, REF fetched, the effort's identity to merge
 Writes:    the tree's branch, index and files; one worktree.synced event
 Stdout:    {event (its path), result, commit?, signed?, conflicts? (paths)}
 Exit:
@@ -63,7 +63,6 @@ gw_check_name "${name}"
 gw_make_work
 gw_load_tree "${name}"
 gw_require_present
-gw_require_idle "${name}"
 tree=${gw_tree_path}
 ident_name='' ident_email=''
 # git merge wants a committer even when it stops before committing: the

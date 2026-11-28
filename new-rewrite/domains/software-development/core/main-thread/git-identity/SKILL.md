@@ -13,6 +13,4 @@ First check `identity-get.sh`: an identity already set for the repository needs 
 3. ask the question `identity-card.sh --question` prints, as it is;
 4. run `identity-set.sh` with the same list.
 
-When no identity can sign in the repository, tell the human to set up a signing key, and stop.
-
 The scripts you run are in this skill's `scripts/main/` folder; each one's `--help` is its contract.

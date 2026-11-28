@@ -3,6 +3,8 @@
 # {jobs: [...]}; $kinds each kind's file by name; $all the effort's events.
 # Output: {faults, jobs}: one line per fault, or the full jobs.
 #
+# The kind files are the jobs subsystem's contract: jobs-assign and
+# jobs-track read a kind's agent, part and write_scope from them too.
 # A kind file's words, each read here, each a fact resolve must check:
 #   agent, part        the agent that does the kind, and its plugins' part
 #   input_refs.NAME    a ref: event (a type or list), and at most these:

@@ -12,12 +12,12 @@ metadata:
 
 - **In:** React components and hooks, Server Components included, in a single-page app (Vite, react-router) or under Next.js.
 - **In:** React in `.js` and `.jsx` files inside a TypeScript project; the With TypeScript rules apply only to typed files.
-- **Out:** Next.js's own rules (App Router, Server Actions, route handlers, route conventions, `next/dynamic`).
+- **Out:** what a framework plugin loaded with this one covers.
 - **Out:** Remix and React Native.
 
 ## Toolchain
 
-Settle it after TypeScript's toolchain, before writing a line. Take each fact from the first source below that sets it:
+Settle it after the language's toolchain, before writing a line. Take each fact from the first source below that sets it:
 
 1. The `react` version in `package.json`, else in the lockfile.
 2. What the project's own docs on its React code say, where your prompt names them.

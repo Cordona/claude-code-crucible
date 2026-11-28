@@ -11,7 +11,7 @@ usage() {
 usage: sh commit-object.sh --repo DIR --tree SHA --parent SHA [SHA]...
            [--parent SHA]... --message-file FILE --effort FOLDER
 
-Run by worktree-snapshot.sh and worktree-discard.sh; not for main to call.
+Run by the domain's scripts; not for main to call.
 Writes one commit object of a tree with the given parents.
 Use it for a tree you already have; commit-tree.sh commits a worktree instead.
 
@@ -22,7 +22,7 @@ Options:
   --message-file FILE  the message, absolute; "Effort: <effort folder name>"
                        is added if absent; another effort's is refused
   --effort FOLDER      the effort's folder, absolute
-Requires:  an identity for this repository in the effort (git-identity)
+Requires:  an identity for this repository in the effort
 Writes:    one commit object as that identity, signed with its key; no ref,
            index, file or git config changes; no hook runs
 Stdout:    one JSON line {"commit": "<sha>", "signed": true|false}; signed

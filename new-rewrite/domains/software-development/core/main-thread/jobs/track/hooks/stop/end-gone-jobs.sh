@@ -18,7 +18,7 @@ At the end of each of main's turns, in every effort: each job this session
 assigned (job.assigned's session is the hook's session_id) that is still
 running, whose agent is not in background_tasks, ended without a stop the
 stop hook saw: its turn limit, a TaskStop, an interrupt, an API error.
-  - its report is pinned (read-only): job.stalled {step: event}, so the
+  - its report is pinned (read-only): job.stalled {step: gone}, so the
     accepted report is kept for its hand-in to be finished;
   - otherwise: job.ended {reason: no-stop}.
 Another session's jobs are never touched: its agents aren't in this list.
@@ -73,7 +73,7 @@ for effort in "${CRUCIBLE_HOME:-${HOME}/.crucible}"/efforts/*; do
 		# shellcheck disable=SC2310 # pn_pinned is a test, called for its status
 		if pn_pinned "${report}"; then
 			type=job.stalled
-			printf '%s' "${gone}" | jq '.stamps + {step: "event", fault: "the agent ended after its report was pinned"}' >"${work}/body"
+			printf '%s' "${gone}" | jq '.stamps + {step: "gone", fault: "the agent ended after its report was pinned"}' >"${work}/body"
 		else
 			type=job.ended
 			printf '%s' "${gone}" | jq '.stamps + {reason: "no-stop"}' >"${work}/body"

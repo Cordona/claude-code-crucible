@@ -60,7 +60,7 @@ gp_find_neighbours() {
 	gp_core_writer="${gp_skills}/crucible-events/scripts/internal/event-write.sh"
 	gp_core_reader="${gp_skills}/crucible-events/scripts/internal/events-read.sh"
 	gp_core_answer="${gp_skills}/crucible-gate/scripts/internal/gate-answer.sh"
-	gp_trees="${gp_skills}/git-worktree/scripts/internal/worktree-trees.sh"
+	gp_trees="${gp_skills}/git-worktree/scripts/main/worktree-trees.sh"
 	gp_run_timed="${gp_skills}/dev-base/scripts/internal/run-timed.sh"
 	for gp_need in "${gp_core_writer}" "${gp_core_reader}" "${gp_core_answer}" "${gp_trees}" "${gp_run_timed}"; do
 		[ -f "${gp_need}" ] || gp_refuse "a neighbour isn't beside this skill (expected ${gp_need}); install first"

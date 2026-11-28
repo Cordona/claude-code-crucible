@@ -60,8 +60,8 @@ def check($where; f; $expected):
 	else "\($where): \(shown) is not allowed; expected \($expected)" end;
 def tree_problems($where):
 	if type != "object" then check($where; false; "an object of name, branch and tip")
-	else (.name | check("\($where).name"; type == "string" and test("^[a-z][a-z0-9]*(-[a-z0-9]+)*$"); "a tree name")),
-		(.branch | check("\($where).branch"; type == "string" and startswith("crucible/"); "a crucible/ branch")),
+	else (.name | check("\($where).name"; type == "string" and test("^[^\\s[:cntrl:]]+$"); "a tree name, one word")),
+		(.branch | check("\($where).branch"; type == "string" and test("^[^\\s[:cntrl:]]+$"); "a branch name, one word")),
 		(.tip | check("\($where).tip"; sha; "a full sha")) end;
 def path_problems($where):
 	if type != "object" then check($where; false; "an object of path, before and after")

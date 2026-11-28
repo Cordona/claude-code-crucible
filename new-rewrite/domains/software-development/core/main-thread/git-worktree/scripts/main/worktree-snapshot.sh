@@ -55,15 +55,6 @@ done
 sparse=$(git -C "${gw_repo}" config --type=bool core.sparseCheckout 2>/dev/null) || sparse=false
 [ "${sparse}" != true ] || gw_refuse "the checkout ${gw_repo} is sparse; files outside it would read as deleted"
 git -C "${gw_repo}" rev-parse --verify --quiet 'HEAD^{commit}' >/dev/null || gw_refuse "the checkout ${gw_repo} has no HEAD commit"
-identity_get="${gw_skills}/git-identity/scripts/main/identity-get.sh"
-[ -f "${identity_get}" ] || gw_refuse "git-identity isn't beside this skill (expected ${identity_get}); install first"
-rc=0
-sh "${identity_get}" --effort "${effort}" --repo "${gw_repo}" >/dev/null 2>&1 || rc=$?
-case ${rc} in
-	0) ;;
-	5) gw_refuse "the effort has no identity for ${gw_repo}; set the identity first (git-identity)" ;;
-	*) gw_fail "identity-get.sh failed (exit ${rc})" ;;
-esac
 gw_make_work
 
 # Prints what the snapshot must not move in the checkout.

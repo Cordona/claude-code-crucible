@@ -14,7 +14,7 @@ metadata:
 
 ## Toolchain
 
-Settle it after PHP's toolchain, before writing a line. Take each fact from the first source below that sets it:
+Settle it after the language's toolchain, before writing a line. Take each fact from the first source below that sets it:
 
 1. The `laravel/framework` version in `composer.lock`, else its constraint in `composer.json`.
 2. What the project's own docs on its Laravel code say, where your prompt names them.

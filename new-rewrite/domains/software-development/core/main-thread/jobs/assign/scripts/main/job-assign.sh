@@ -17,7 +17,7 @@ Options:
   --job SEQ        the job's job.defined seq
   --tree SEQ       for a job that cuts its tree: the worktree.cut you made
   --hot AGENT      the agent to give the job to; it must stand in the tree
-Requires:  the job's agent file (agent-files.sh), for a fresh agent
+Requires:  the job's agent file, for a fresh agent
 Reads:     CLAUDE_CODE_SESSION_ID, CLAUDE_CONFIG_DIR
 Writes:    no event; a note for this session, which the start or the send
            is matched by
@@ -59,11 +59,13 @@ case ${self} in /*) ;; *) self="$(pwd)/${self}" ;; esac
 skills=${self%/*/*/*/*}
 reader="${skills}/crucible-events/scripts/internal/events-read.sh"
 kinds="${skills}/jobs-define/kinds"
-for need in "${reader}" "${kinds}" "${skills}/jobs-agent-init/scripts/lib/agent-name.jq"; do
+for need in "${reader}" "${kinds}" "${skills}/jobs-agent-init/scripts/lib/agent-name.jq" "${skills}/jobs-track/scripts/lib/jobs.jq"; do
 	[ -e "${need}" ] || refuse "a neighbour isn't beside this skill (expected ${need}); install first"
 done
 config=${CLAUDE_CONFIG_DIR:-${HOME}/.claude}
-notes="${config}/cache/jobs-assign/${session}"
+. "${self%/*/*/*}/scripts/lib/notes.sh"
+nt_set_dir "${session}" || refuse "session ${session} has no safe notes folder"
+notes=${nt_dir}
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/job-assign.XXXXXX") || refuse 'mktemp could not make a work folder'
 trap 'rm -rf -- "${work}"' EXIT
@@ -79,8 +81,9 @@ installed=$(for f in "${config}"/skills/*/SKILL.md; do [ -f "${f}" ] || continue
 jq -c -L "${skills}" --argjson installed "${installed}" --argjson j "${job}" --arg tree "${tree}" --arg hot "${hot}" --slurpfile k "${work}/kinds" \
 	--arg effort "${effort}" '
 	include "jobs-agent-init/scripts/lib/agent-name";
+	include "jobs-track/scripts/lib/jobs";
 	. as $all
-	| def finished($x): any($all[]; (.type == "job.ended" or (.body.report | type) == "object") and .body.job == $x);
+	| def finished($x): ($all | jobs_finish($x)) != null;
 	  def defined($x): first($all[] | select(.type == "job.defined" and .seq == $x)) // null;
 	  def event($x): first($all[] | select(.seq == $x)) // null;
 	  defined($j) as $d
@@ -97,12 +100,12 @@ jq -c -L "${skills}" --argjson installed "${installed}" --argjson j "${job}" --a
 			elif $ev.type == "context.cut" then "\($effort)/context/v\($ev.body.version)"
 			elif ($ev.body.report | type) == "object" then "\($effort)/\($ev.body.report.path)"
 			else "\($effort)/events/\($ev.seq | tostring | ("000000" + .)[-6:])-\($ev.type).json" end)}],
-	   range: $b.work.range, known_failures: ($b.work.known_failures // []),
+	   report: ($all | jobs_view($d).report), range: $b.work.range, known_failures: ($b.work.known_failures // []),
 	   err: (if $kd == null then "job \($j)'"'"'s kind \($b.kind) is not a kind"
 		elif any($all[]; .type == "job.assigned" and .body.job == $j) then "job \($j) is already assigned"
 		elif finished($j) then "job \($j) has ended"
 		elif $b.work.tree.use and $tree != "" then "job \($j) uses tree \($b.work.tree.use); give no --tree"
-		elif $b.work.tree.cut and $tree == "" then "job \($j) cuts its tree: cut it with git-worktree'"'"'s worktree-cut.sh (repo \($b.work.tree.cut.repo), from \($b.work.tree.cut.from)), then run this again with --tree, its worktree.cut seq"
+		elif $b.work.tree.cut and $tree == "" then "job \($j) cuts its tree: it needs a worktree.cut of repo \($b.work.tree.cut.repo) from \($b.work.tree.cut.from); give its seq with --tree"
 		elif $cut == null or $cut.type != "worktree.cut" then "\($t) is not a worktree.cut"
 		elif $b.work.tree.cut and $cut.body.repo != $b.work.tree.cut.repo then "worktree.cut \($t) is of \($cut.body.repo); job \($j) cuts in \($b.work.tree.cut.repo)"
 		elif $b.work.tree.cut and $cut.body.from != $b.work.tree.cut.from then "worktree.cut \($t) is from \($cut.body.from | tojson); job \($j) asks \($b.work.tree.cut.from | tojson)"
@@ -128,7 +131,7 @@ err=$(jq -r '.err // empty' "${work}/info")
 
 type=$(jq -r '.type' "${work}/info")
 if [ -z "${hot}" ] && [ ! -f "${config}/agents/${type}.md" ]; then
-	refuse "no agent file ${type} (expected ${config}/agents/${type}.md): run jobs-agent-init's agent-files.sh on the proposal, then start it from the next turn"
+	refuse "no agent file ${type} (expected ${config}/agents/${type}.md): a fresh agent needs its file, which Claude Code reads from the next turn"
 fi
 
 # The job, as its agent reads it: where it works, where it reports, what
@@ -142,11 +145,11 @@ jq --slurpfile r "${work}/refs" '.refs = $r[0]' "${work}/info" >"${work}/info.ne
 prompt=$(jq -r --argjson j "${job}" --arg effort "${effort}" '
 	"Job \($j), a \(.kind).",
 	"Tree: \(.path)",
-	"Report: \($effort)/reports/\(.kind)/\($j).json",
+	"Report: \($effort)/\(.report)",
 	(.refs[] | select(.exists) | "\(.key | ascii_upcase[:1] + .[1:]): \(.path)"),
 	(if .range then "Range: \(.range.base)..\(.range.head)" else empty end),
 	(if (.known_failures | length) > 0 then "Known failures: \(.known_failures | join(", "))" else empty end)' "${work}/info")
-mkdir -p "${notes}" "${effort}/reports/$(jq -r '.kind' "${work}/info")" || refuse "could not make ${notes}"
+mkdir -p "${notes}" "$(dirname -- "${effort}/$(jq -r '.report' "${work}/info")")" || refuse "could not make ${notes}"
 # A reader on a tree with an open writer may start; main is told.
 jq -r 'if .writer != null then "tree \(.tree) has an open \(.writer.kind), job \(.writer.job)" else empty end' "${work}/info" >&2
 

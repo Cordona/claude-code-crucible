@@ -82,7 +82,7 @@ gc_read_identity() {
 	gc_identity=$(sh "${gc_identity_get}" --effort "$1" --repo "$2" 2>"${gc_work}/identity-stderr") || gc_rc=$?
 	case ${gc_rc} in
 		0) ;;
-		5) gc_refuse "the effort has no identity for the repository of $2; set the identity first (git-identity)" ;;
+		5) gc_refuse "the effort has no identity for the repository of $2; set the identity first" ;;
 		*)
 			gc_said=$(head -n 1 "${gc_work}/identity-stderr") || gc_said=''
 			gc_refuse "identity-get.sh refused: ${gc_said}"

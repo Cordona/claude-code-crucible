@@ -1,8 +1,8 @@
 # mount.made: trees' work put into the human's checkout by mount-apply.sh,
 # {repo, names, target, start, paths}: the repository, the trees mounted,
 # the commit mounted, the commit its patch starts on, and how many paths it
-# touched. Whether each name is a live tree is mount-apply.sh's question to
-# git-worktree's worktree-trees.sh; this rule never replays the trees.
+# touched. Whether each name is a live tree is mount-apply.sh's check; this
+# rule never replays the trees.
 def sha: type == "string" and test("^[0-9a-f]{40}([0-9a-f]{24})?$");
 .event as $e | $e.body as $b
 | (if $e.by == "mount-apply.sh" then empty else "mount.made is written only by mount-apply.sh" end),

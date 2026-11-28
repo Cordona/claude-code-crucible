@@ -65,8 +65,8 @@ skills=${self%/*/*/*/*}
 job_of="${skills}/jobs-track/scripts/internal/job-of.sh"
 reader="${skills}/crucible-events/scripts/internal/events-read.sh"
 writer="${skills}/crucible-events/scripts/internal/event-write.sh"
-report_hash="${skills}/jobs-track/scripts/internal/report-hash.sh"
-for need in "${job_of}" "${reader}" "${writer}" "${report_hash}"; do
+sha256_lib="${skills}/crucible-events/scripts/lib/sha256.sh"
+for need in "${job_of}" "${reader}" "${writer}" "${sha256_lib}"; do
 	[ -f "${need}" ] || refuse "a neighbour isn't beside this skill (expected ${need}); install first"
 done
 lib="$(dirname -- "$0")/../lib"
@@ -125,7 +125,9 @@ if [ -n "${writable}" ]; then
 	sha256=$(sh "${steps}/report-pin.sh" --report "${report}" 2>"${work}/said") \
 		|| failed "the report could not be pinned: $(head -n 1 "${work}/said" || true)"
 else
-	sha256=$(sh "${report_hash}" --report "${report}") || refuse "report-hash.sh could not hash ${report}"
+	. "${sha256_lib}"
+	sha256=$(sh_sha256 "${report}")
+	printf '%s\n' "${sha256}" | grep -Eqx '[0-9a-f]{64}' || refuse "could not hash ${report}"
 fi
 
 # The working commit: the one carrying the job's Job trailer, or a new one.
@@ -137,8 +139,7 @@ if [ "${wants_commit}" = true ]; then
 	while IFS= read -r candidate; do
 		# shellcheck disable=SC2310 # tr_read is one git read and one jq call, whose failure skips the candidate
 		tr_read "${tree}" "${candidate}" >"${work}/trailers" || continue
-		jq -e --arg effort "${effort_name##*/}" --slurpfile job "${work}/job" '.effort == $effort and .job == $job[0].job
-			and .kind == $job[0].kind' "${work}/trailers" >/dev/null 2>&1 || continue
+		jq -e --arg effort "${effort_name##*/}" --slurpfile job "${work}/job" '.effort == $effort and .job == $job[0].job' "${work}/trailers" >/dev/null 2>&1 || continue
 		commit=${candidate}
 		break
 	done <"${work}/candidates"
